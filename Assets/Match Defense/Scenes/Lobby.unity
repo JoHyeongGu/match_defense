@@ -8278,8 +8278,8 @@ MonoBehaviour:
   tutorialGuaranteedUnitId: strawberryjam
   freeGachaDuringTutorial: 0
   onlyStageOnePlayable: 1
-  comingSoonLeftSprite: {fileID: -4303135642597693901, guid: 6580c28b13f56ab42a27015647d30f1c, type: 3}
-  comingSoonRightSprite: {fileID: 1641807834, guid: 6580c28b13f56ab42a27015647d30f1c, type: 3}
+  comingSoonLeftSprite: {fileID: 0}
+  comingSoonRightSprite: {fileID: 0}
 --- !u!1931382934 &2082880514
 PanelRenderer:
   m_ObjectHideFlags: 0

@@ -56713,6 +56713,20 @@ MonoBehaviour:
     pauseGameDuringStep: 0
     stepTimeScale: 1
     dialogPosition: 0
+  - stepId: tut_s1_store_bonus
+    messageLocalizationKey: tut_s1_store_bonus
+    highlightType: 1
+    targetElementName: bottom-panel
+    highlightPadding: 0
+    worldSpotlightSize: {x: 0, y: 0}
+    targetWorldTransform: {fileID: 0}
+    completionTrigger: 0
+    requiredCount: 0
+    grantTutorialUnitOnEnter: 0
+    spawnTutorialEnemyPrefab: {fileID: 0}
+    pauseGameDuringStep: 0
+    stepTimeScale: 1
+    dialogPosition: 2
   - stepId: tut_s1_press_play
     messageLocalizationKey: tut_s1_press_play
     highlightType: 1
@@ -117556,7 +117570,7 @@ MonoBehaviour:
   doubleSpeedScale: 2
   lobbySceneName: Lobby
   clearRewardCoins: 450
-  coinsPerRemainingTurn: 10
+  coinsPerUnplacedUnit: 25
   baseEnemyCount: 8
   baseSpawnInterval: 1.5
   intervalDecreaseRate: 0.85
@@ -117579,6 +117593,7 @@ MonoBehaviour:
   pausePopupAsset: {fileID: 9197481963319205126, guid: 5a50f5bda31465347a076404a11e3c4c, type: 3}
   resultPopupAsset: {fileID: 9197481963319205126, guid: 7e1162247eccf084684cc2d3381b86ff, type: 3}
   victoryBannerSprite: {fileID: 0}
+  removeUnitIconSprite: {fileID: 0}
 --- !u!1 &1562707091
 GameObject:
   m_ObjectHideFlags: 0
@@ -117605,7 +117620,7 @@ Transform:
   m_GameObject: {fileID: 1562707091}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.54, y: 7.86, z: -10.49}
+  m_LocalPosition: {x: 0.54, y: 3.83, z: -9.33}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:

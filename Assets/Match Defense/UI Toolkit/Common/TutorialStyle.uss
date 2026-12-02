@@ -62,16 +62,16 @@
     margin: 0;
     padding: 0;
     white-space: normal;
-    -unity-font-definition: resource("Hakgyoansim Dunggeunmiso TTF R");
-    -unity-font-style: bold;
+    -unity-font-definition: resource("Paperlogy/Paperlogy-7Bold");
+    -unity-font-style: normal;
     -unity-text-align: middle-center;
-    font-size: 42px;
+    font-size: 46px;
     color: rgb(255, 246, 232);
     text-shadow: 2px 3px 4px rgba(0, 0, 0, 0.55);
 }
 
 .tut-tap-hint {
-    margin-top: 20px;
+    margin-top: 14px;
     -unity-font-definition: resource("Hakgyoansim Dunggeunmiso TTF B");
     -unity-font-style: normal;
     font-size: 32px;

@@ -9,23 +9,16 @@ using MatchDefense.Match;
 
 namespace MatchDefense.Defense
 {
-    public enum EnemyArchetype
-    {
-        Normal,
-        Runner,
-        Tanker,
-        Splitter,
-        Assassin,
-        SlimeTrail,
-        Boss
-    }
-
     public class Enemy : Character
     {
-        private enum State { Walk, Die }
+        protected enum State { Walk, Die }
+
+        [Header("<color=yellow>Stats</color>")]
+        [SerializeField] protected float maxHP = 3f;
+        protected float currentHP;
+        public override bool IsAlive => !isDead && currentHP > 0f;
 
         [Header("<color=yellow>Enemy Identity</color>")]
-        [SerializeField] private EnemyArchetype archetype = EnemyArchetype.Normal;
         [SerializeField] private string enemyId = "enemy_normal";
         [SerializeField] private string nameLocalizationKey = "enemy_normal_name";
         [SerializeField] private string descLocalizationKey = "enemy_normal_desc";
@@ -36,32 +29,11 @@ namespace MatchDefense.Defense
 
         [Header("<color=yellow>Animation & Visual</color>")]
         [SerializeField] private int animIndex = 0;
-        [SerializeField] private Renderer bodyRenderer;
-        [SerializeField] private bool applyTintColor = false;
-        [SerializeField] private Color tintColor = Color.white;
+        [SerializeField] protected Renderer bodyRenderer;
 
-        [Header("<color=yellow>Splitter & Boss Spawn</color>")]
-        [SerializeField] private GameObject splitSpawnPrefab;
-        [SerializeField] private int splitSpawnCount = 3;
-        [SerializeField] private float bossSummonInterval = 4.5f;
-
-        [Header("<color=yellow>Assassin Unit Hunter</color>")]
-        [SerializeField] private float assassinTriggerProgress = 0.22f;
-        [SerializeField] private float assassinWarningDuration = 0.4f;
-        [SerializeField] private float assassinLungeDuration = 0.35f;
-
-        [Header("<color=yellow>Slime Trail</color>")]
-        [SerializeField] private GameObject slimeZonePrefab;
-        [SerializeField] private float slimeDropInterval = 0.8f;
-        [SerializeField] private float slimeZoneRadius = 1.25f;
-        [SerializeField] private float slimeZoneDuration = 5.5f;
-        [SerializeField] private float slimeHasteMultiplier = 1.6f;
-
-        [Header("<color=yellow>Screen Space HP</color>")]
-        [SerializeField] private RectTransform hpUIPrefab;
+        [Header("<color=yellow>HP Bar</color>")]
         [SerializeField] private Vector3 hpBarOffset = new Vector3(0, 1.5f, 0);
 
-        public EnemyArchetype Archetype => archetype;
         public string EnemyId => enemyId;
         public string NameLocalizationKey => nameLocalizationKey;
         public string DescLocalizationKey => descLocalizationKey;
@@ -72,7 +44,11 @@ namespace MatchDefense.Defense
         public static event Action<Enemy> OnAnyEnemyDied;
         public event Action<Enemy> OnDied;
 
-        private Tween pathTween;
+        protected virtual bool IsBossHpBar => false;
+        protected Tween pathTween;
+        protected bool isDead;
+        protected bool hasReachedGoal;
+
         private MaterialPropertyBlock propBlock;
         private float pathLength;
         private float startProgressOffset;
@@ -82,39 +58,35 @@ namespace MatchDefense.Defense
         private float slowMultiplier = 1f;
         private readonly Dictionary<object, float> activeHasteSources = new Dictionary<object, float>();
 
-        private float slimeTimer;
-        private float bossSummonTimer;
-        private bool isAssassinLunging;
-
         private Camera mainCam;
         private VisualElement hpBarRoot;
         private VisualElement hpBarFill;
         private Tween hpFillTween;
         private float hpBarWidth = 74f;
-        private float hpBarHeight = 14f;
+        private float hpBarHeight = 13f;
         private float currentHpFillRatio = 1f;
         private bool isHpBarActive = false;
-        private bool isDead;
-        private bool hasReachedGoal;
 
         private static readonly int CurrentAnimIndexId = Shader.PropertyToID("_CurrentAnimIndex");
         private static readonly int TransitionStartTimeId = Shader.PropertyToID("_TransitionStartTime");
         private static readonly int StartTime0Id = Shader.PropertyToID("_StartTime0");
         private static readonly int StartTime1Id = Shader.PropertyToID("_StartTime1");
+        private static readonly int EnableVat1Id = Shader.PropertyToID("_EnableVat1");
+        private static readonly int VatLoop1Id = Shader.PropertyToID("_VatLoop1");
         private static readonly int VatAnimFpsId = Shader.PropertyToID("_VatAnimFps");
         private static readonly int VatPosTex0Id = Shader.PropertyToID("_VatPosTex0");
         private static readonly int VatPosTex1Id = Shader.PropertyToID("_VatPosTex1");
-        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-        private static readonly int ColorId = Shader.PropertyToID("_Color");
 
         #region Unity Lifecycle
-        protected override void Awake()
+        protected virtual void Awake()
         {
-            base.Awake();
+            currentHP = maxHP;
             runtimeSpeed = speed;
-
             mainCam = Camera.main;
             propBlock = new MaterialPropertyBlock();
+
+            if (bodyRenderer == null)
+                bodyRenderer = GetComponentInChildren<Renderer>(true);
 
             if (bodyRenderer != null)
             {
@@ -124,45 +96,13 @@ namespace MatchDefense.Defense
                 bodyRenderer.SetPropertyBlock(propBlock);
             }
 
-            if (applyTintColor)
-                ApplyTintToRenderers(tintColor);
-
             InitHPBar();
         }
 
         private void Update()
         {
-            if (isDead || hasReachedGoal || isAssassinLunging) return;
-
-            if (archetype == EnemyArchetype.SlimeTrail)
-            {
-                slimeTimer -= Time.deltaTime;
-                if (slimeTimer <= 0f)
-                {
-                    slimeTimer = Mathf.Max(0.25f, slimeDropInterval);
-                    SpawnSlimeZone();
-                }
-            }
-            else if (archetype == EnemyArchetype.Assassin)
-            {
-                if (PathProgress >= assassinTriggerProgress)
-                {
-                    Unit targetUnit = PickRandomAliveUnit();
-                    if (targetUnit != null)
-                    {
-                        StartCoroutine(AssassinLungeRoutine(targetUnit));
-                    }
-                }
-            }
-            else if (archetype == EnemyArchetype.Boss)
-            {
-                bossSummonTimer -= Time.deltaTime;
-                if (bossSummonTimer <= 0f)
-                {
-                    bossSummonTimer = Mathf.Max(1.5f, bossSummonInterval);
-                    SpawnMinionsAtCurrentPosition(Mathf.Max(1, splitSpawnCount));
-                }
-            }
+            if (isDead || hasReachedGoal) return;
+            OnEnemyUpdate();
         }
 
         private void LateUpdate()
@@ -171,20 +111,9 @@ namespace MatchDefense.Defense
             UpdateHpBarScreenPosition();
         }
 
-        private void UpdateHpBarScreenPosition()
+        protected virtual void OnDestroy()
         {
-            if (hpBarRoot == null || hpBarRoot.panel == null) return;
-            if (mainCam == null) mainCam = Camera.main;
-            if (mainCam == null) return;
-
-            Vector3 worldPos = transform.position + hpBarOffset;
-            Vector2 panelPos = RuntimePanelUtils.CameraTransformWorldToPanel(hpBarRoot.panel, worldPos, mainCam);
-            hpBarRoot.style.left = panelPos.x - hpBarWidth * 0.5f;
-            hpBarRoot.style.top = panelPos.y - hpBarHeight * 0.5f;
-        }
-
-        private void OnDestroy()
-        {
+            StopAllCoroutines();
             pathTween?.Kill();
             transform.DOKill();
 
@@ -200,19 +129,17 @@ namespace MatchDefense.Defense
         }
         #endregion
 
-        #region Visual & UI
-        private void ApplyTintToRenderers(Color color)
+        #region Subclass Hooks
+        protected virtual void OnEnemyInit() { }
+        protected virtual void OnEnemyUpdate() { }
+        protected virtual void OnEnemyDied() { }
+        #endregion
+
+        #region Visual & UI Toolkit HP Bar
+        protected void HideHPBar()
         {
-            Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
-            for (int i = 0; i < renderers.Length; i++)
-            {
-                if (renderers[i] == null) continue;
-                var block = new MaterialPropertyBlock();
-                renderers[i].GetPropertyBlock(block);
-                block.SetColor(BaseColorId, color);
-                block.SetColor(ColorId, color);
-                renderers[i].SetPropertyBlock(block);
-            }
+            if (hpBarRoot != null) hpBarRoot.style.display = DisplayStyle.None;
+            isHpBarActive = false;
         }
 
         private void InitHPBar()
@@ -221,7 +148,7 @@ namespace MatchDefense.Defense
             VisualElement layer = PauseController.EnemyHpLayer;
             if (layer == null) return;
 
-            bool isBoss = archetype == EnemyArchetype.Boss;
+            bool isBoss = IsBossHpBar;
             hpBarWidth = isBoss ? 128f : 74f;
             hpBarHeight = isBoss ? 18f : 13f;
 
@@ -252,6 +179,21 @@ namespace MatchDefense.Defense
             currentHpFillRatio = 1f;
             isHpBarActive = false;
         }
+
+        private void UpdateHpBarScreenPosition()
+        {
+            if (hpBarRoot == null || hpBarRoot.panel == null) return;
+            if (mainCam == null) mainCam = Camera.main;
+            if (mainCam == null || !mainCam.isActiveAndEnabled) return;
+
+            Vector3 worldPos = transform.position + hpBarOffset;
+            Vector2 panelPos = RuntimePanelUtils.CameraTransformWorldToPanel(hpBarRoot.panel, worldPos, mainCam);
+            if (float.IsNaN(panelPos.x) || float.IsNaN(panelPos.y) || float.IsInfinity(panelPos.x) || float.IsInfinity(panelPos.y))
+                return;
+
+            hpBarRoot.style.left = panelPos.x - hpBarWidth * 0.5f;
+            hpBarRoot.style.top = panelPos.y - hpBarHeight * 0.5f;
+        }
         #endregion
 
         #region Movement & Speed Modifiers
@@ -266,9 +208,6 @@ namespace MatchDefense.Defense
             maxHP = Mathf.Max(0.1f, maxHP * Mathf.Max(0.1f, hpMultiplier));
             currentHP = maxHP;
             runtimeSpeed = Mathf.Max(0.1f, speed * Mathf.Max(0.1f, speedMultiplier));
-
-            slimeTimer = 0.2f;
-            bossSummonTimer = bossSummonInterval;
 
             if (bodyRenderer != null)
             {
@@ -295,6 +234,7 @@ namespace MatchDefense.Defense
                 });
 
             RecalculateSpeedTimeScale();
+            OnEnemyInit();
         }
 
         public void SetMoveSpeed(float slowMulti = 1.0f)
@@ -330,117 +270,13 @@ namespace MatchDefense.Defense
             pathTween.timeScale = Mathf.Clamp(slowMultiplier * maxHaste, 0.1f, 4f);
         }
 
-        private void OnReachedGoal()
+        protected virtual void OnReachedGoal()
         {
-            if (isDead || hasReachedGoal || isAssassinLunging) return;
+            if (isDead || hasReachedGoal) return;
             hasReachedGoal = true;
 
             GameManager.Instance?.TakeDamage(leakDamage);
             Destroy(gameObject);
-        }
-        #endregion
-
-        #region Archetype Abilities
-        private void SpawnMinionsAtCurrentPosition(int count)
-        {
-            if (EnemySpawner.Instance == null || count <= 0) return;
-            GameObject prefab = splitSpawnPrefab != null ? splitSpawnPrefab : EnemySpawner.Instance.GetFallbackEnemyPrefab();
-            if (prefab == null) return;
-
-            float baseProgress = PathProgress;
-            for (int i = 0; i < count; i++)
-            {
-                float jitter = UnityEngine.Random.Range(-0.025f, 0.025f);
-                float spawnProg = Mathf.Clamp(baseProgress + jitter, 0f, 0.96f);
-                Enemy child = EnemySpawner.Instance.SpawnEnemyAtProgress(prefab, spawnProg, 0.85f, 1.05f);
-                if (child != null)
-                {
-                    Vector3 targetScale = child.transform.localScale;
-                    child.transform.localScale = Vector3.zero;
-                    child.transform.DOScale(targetScale, 0.22f).SetEase(Ease.OutBack);
-                }
-            }
-        }
-
-        private Unit PickRandomAliveUnit()
-        {
-            if (MatchManager.Instance == null) return null;
-            var units = MatchManager.Instance.SpawnedUnits;
-            if (units == null || units.Count == 0) return null;
-
-            List<Unit> candidates = new List<Unit>(units.Count);
-            for (int i = 0; i < units.Count; i++)
-            {
-                if (units[i] != null && units[i].IsAlive)
-                    candidates.Add(units[i]);
-            }
-
-            if (candidates.Count == 0) return null;
-            return candidates[UnityEngine.Random.Range(0, candidates.Count)];
-        }
-
-        private IEnumerator AssassinLungeRoutine(Unit targetUnit)
-        {
-            isAssassinLunging = true;
-            pathTween?.Kill();
-            pathTween = null;
-
-            if (targetUnit != null)
-            {
-                Vector3 lookPos = targetUnit.transform.position;
-                lookPos.y = transform.position.y;
-                transform.DOLookAt(lookPos, 0.15f);
-            }
-
-            // Brief telegraph pulse so player & Pretzel sniper can react
-            ApplyTintToRenderers(new Color(1f, 0.18f, 0.25f, 1f));
-            transform.DOPunchScale(Vector3.one * 0.35f, assassinWarningDuration, 4, 0.5f);
-            yield return new WaitForSeconds(assassinWarningDuration);
-
-            if (isDead || !IsAlive) yield break;
-
-            if (targetUnit != null && targetUnit.IsAlive)
-            {
-                Vector3 strikePos = targetUnit.transform.position;
-                yield return transform.DOMove(strikePos, assassinLungeDuration)
-                    .SetEase(Ease.InBack)
-                    .WaitForCompletion();
-
-                if (isDead || !IsAlive) yield break;
-
-                if (targetUnit != null && targetUnit.IsAlive)
-                    targetUnit.Attacked(9999f);
-            }
-
-            // Self-destruct after eliminating the unit
-            isDead = true;
-            if (hpBarRoot != null) hpBarRoot.style.display = DisplayStyle.None;
-            isHpBarActive = false;
-            transform.DOScale(0f, 0.2f).SetEase(Ease.InBack).OnComplete(() => Destroy(gameObject));
-        }
-
-        private void SpawnSlimeZone()
-        {
-            Vector3 dropPos = transform.position;
-            dropPos.y += 0.03f;
-
-            GameObject zoneObj;
-            if (slimeZonePrefab != null)
-            {
-                zoneObj = Instantiate(slimeZonePrefab, dropPos, Quaternion.identity);
-            }
-            else
-            {
-                zoneObj = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                zoneObj.name = "SlimeZone";
-                zoneObj.transform.position = dropPos;
-                Collider col = zoneObj.GetComponent<Collider>();
-                if (col != null) Destroy(col);
-                zoneObj.AddComponent<SlimeZone>();
-            }
-
-            SlimeZone zone = zoneObj.GetComponent<SlimeZone>();
-            zone?.Configure(slimeZoneRadius, slimeZoneDuration, slimeHasteMultiplier);
         }
         #endregion
 
@@ -480,11 +316,11 @@ namespace MatchDefense.Defense
             if (bodyRenderer != null)
             {
                 bodyRenderer.transform.DOKill(true);
-                bodyRenderer.transform.localScale = initialMeshScale * Mathf.Lerp(0.55f, 1.0f, hpRatio);
                 bodyRenderer.transform.DOPunchScale(new Vector3(0.25f, -0.18f, 0.25f), 0.15f, 2, 0.5f);
             }
 
-            base.Attacked(damage);
+            currentHP -= damage;
+            if (currentHP <= 0f) Die();
         }
 
         protected override void Die()
@@ -498,11 +334,8 @@ namespace MatchDefense.Defense
             pathTween?.Kill();
             pathTween = null;
 
-            if (archetype == EnemyArchetype.Splitter)
-                SpawnMinionsAtCurrentPosition(Mathf.Max(1, splitSpawnCount));
-
-            if (hpBarRoot != null) hpBarRoot.style.display = DisplayStyle.None;
-            isHpBarActive = false;
+            OnEnemyDied();
+            HideHPBar();
 
             OnDied?.Invoke(this);
             ProgramManager.Instance?.AddQuestProgress(QuestType.KillEnemy, 1);
@@ -542,14 +375,22 @@ namespace MatchDefense.Defense
             if (mat == null || !mat.HasProperty(CurrentAnimIndexId))
                 return 0f;
 
+            float shaderTime = Time.time;
+
             bodyRenderer.GetPropertyBlock(propBlock);
             propBlock.SetFloat(CurrentAnimIndexId, targetAnim);
-            propBlock.SetFloat(TransitionStartTimeId, Time.time);
+            propBlock.SetFloat(TransitionStartTimeId, shaderTime);
 
             if (targetAnim == 0)
-                propBlock.SetFloat(StartTime0Id, Time.time);
+            {
+                propBlock.SetFloat(StartTime0Id, shaderTime);
+            }
             else
-                propBlock.SetFloat(StartTime1Id, Time.time);
+            {
+                propBlock.SetFloat(EnableVat1Id, 1f);
+                propBlock.SetFloat(VatLoop1Id, 0f);
+                propBlock.SetFloat(StartTime1Id, shaderTime);
+            }
 
             bodyRenderer.SetPropertyBlock(propBlock);
 

@@ -8,26 +8,26 @@
             </ui:VisualElement>
             <ui:VisualElement name="pause-settings" class="pause-settings">
                 <ui:VisualElement class="setting-row">
-                    <ui:Label text="BGM" class="setting-label"/>
+                    <ui:Label text="BGM" name="setting-bgm-label" class="setting-label"/>
                     <ui:Slider name="bgm-slider" low-value="0" high-value="1" value="1" class="setting-slider"/>
                 </ui:VisualElement>
                 <ui:VisualElement class="setting-row">
-                    <ui:Label text="SFX" class="setting-label"/>
+                    <ui:Label text="SFX" name="setting-sfx-label" class="setting-label"/>
                     <ui:Slider name="sfx-slider" low-value="0" high-value="1" value="1" class="setting-slider"/>
                 </ui:VisualElement>
                 <ui:VisualElement class="setting-row">
-                    <ui:Label text="VIBRATION" class="setting-label"/>
+                    <ui:Label text="VIBRATION" name="setting-vibration-label" class="setting-label"/>
                     <ui:Toggle name="vibration-toggle" value="true" class="setting-toggle">
                         <ui:Label text="ON" name="vibration-on-txt" picking-mode="Ignore" class="toggle-on-txt"/>
                         <ui:Label text="OFF" name="vibration-off-txt" picking-mode="Ignore" class="toggle-off-txt"/>
                     </ui:Toggle>
                 </ui:VisualElement>
                 <ui:VisualElement class="setting-row">
-                    <ui:Label text="LANGUAGE" class="setting-label"/>
+                    <ui:Label text="LANGUAGE" name="setting-language-label" class="setting-label"/>
                     <ui:Button text="KO / EN" name="language-btn" class="setting-action-btn"/>
                 </ui:VisualElement>
                 <ui:VisualElement class="setting-row">
-                    <ui:Label text="DATA" class="setting-label"/>
+                    <ui:Label text="DATA" name="setting-data-label" class="setting-label"/>
                     <ui:Button text="RESET" name="reset-data-btn" class="setting-action-btn setting-danger-btn"/>
                 </ui:VisualElement>
             </ui:VisualElement>

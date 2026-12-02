@@ -44,21 +44,23 @@ namespace MatchDefense
     {
         public static SoundManager Instance { get; private set; }
 
-        [Header("<color=yellow>BGM (Scene Auto-Switch)</color>")]
+        [Header("<color=yellow>BGM Scene Auto-Switch</color>")]
         [SerializeField] private AudioClip defaultBgmClip;
         [SerializeField] private float defaultBgmVolume = 0.4f;
         [SerializeField] private float bgmCrossFadeDuration = 0.5f;
         [SerializeField] private List<SceneBgmEntry> sceneBgms = new List<SceneBgmEntry>();
 
-        [Header("<color=yellow>SFX Table (Enum-Based)</color>")]
+        [Header("<color=yellow>SFX Table Enum-Based</color>")]
         [SerializeField] private List<SfxEntry> sfxTable = new List<SfxEntry>();
 
         [Header("<color=yellow>Audio Sources</color>")]
         [SerializeField] private AudioSource bgmSource;
         [SerializeField] private int initialSfxPoolSize = 8;
+        [SerializeField] private int maxSfxPoolSize = 16;
 
         private readonly Dictionary<SfxType, SfxEntry> sfxLookup = new Dictionary<SfxType, SfxEntry>();
         private readonly List<AudioSource> sfxPool = new List<AudioSource>();
+        private int sfxRoundRobinIndex = 0;
 
         private float masterBgmVolume = 1f;
         private float masterSfxVolume = 1f;
@@ -167,9 +169,18 @@ namespace MatchDefense
         {
             for (int i = 0; i < sfxPool.Count; i++)
             {
-                if (!sfxPool[i].isPlaying) return sfxPool[i];
+                if (sfxPool[i] != null && !sfxPool[i].isPlaying)
+                    return sfxPool[i];
             }
-            return CreateNewSfxSource();
+
+            int cap = Mathf.Max(4, maxSfxPoolSize);
+            if (sfxPool.Count < cap)
+                return CreateNewSfxSource();
+
+            AudioSource reused = sfxPool[sfxRoundRobinIndex % sfxPool.Count];
+            sfxRoundRobinIndex = (sfxRoundRobinIndex + 1) % sfxPool.Count;
+            if (reused != null) reused.Stop();
+            return reused;
         }
 
         public void SetMasterBgmVolume(float volume)

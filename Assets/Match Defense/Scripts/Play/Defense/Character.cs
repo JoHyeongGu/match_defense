@@ -7,27 +7,18 @@ namespace MatchDefense.Defense
 {
     public abstract class Character : MonoBehaviour
     {
-        [Header("<color=yellow>Stats</color>")]
-        [SerializeField] protected float maxHP = 3f;
-        protected float currentHP;
-        public bool IsAlive => currentHP > 0;
-
-        protected virtual void Awake()
-        {
-            currentHP = maxHP;
-        }
+        public abstract bool IsAlive { get; }
 
         public virtual void Attacked(float damage)
         {
             if (!IsAlive) return;
-            currentHP -= damage;
-            if (currentHP <= 0) Die();
+            Die();
         }
 
         protected abstract void Die();
 
         #region Buff
-        private List<string> activeBuffs = new();
+        private readonly List<string> activeBuffs = new();
 
         public bool HasBuff(string key) => activeBuffs.Contains(key);
 

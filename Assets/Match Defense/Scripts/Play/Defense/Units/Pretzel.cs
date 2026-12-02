@@ -7,10 +7,11 @@ namespace MatchDefense.Defense.Units
     {
         [Header("<color=yellow>Pretzel</color>")]
         [SerializeField] private GameObject bulletPrefab;
+        [SerializeField] private Transform bulletSpawnPoint;
 
         protected override void Attack(Character target)
         {
-            if (target is Enemy enemyTarget)
+            if (target is Enemy enemyTarget && enemyTarget != null && enemyTarget.IsAlive)
             {
                 ShootBullet(enemyTarget);
             }
@@ -18,10 +19,12 @@ namespace MatchDefense.Defense.Units
 
         private void ShootBullet(Enemy target)
         {
+            if (target == null || !target.IsAlive || bulletPrefab == null || bulletSpawnPoint == null) return;
+
             float flightTime = 0.3f;
 
             Vector3 predictedPos = target.transform.position + (target.transform.forward * target.CurrentSpeed * flightTime);
-            GameObject bullet = Instantiate(bulletPrefab, transform.position, Quaternion.identity);
+            GameObject bullet = Instantiate(bulletPrefab, bulletSpawnPoint.position, Quaternion.identity);
 
             bullet.transform.localScale = Vector3.one * 0.3f;
 
@@ -30,10 +33,10 @@ namespace MatchDefense.Defense.Units
             .SetLink(bullet)
             .OnComplete(() =>
             {
-                if (target != null && target.IsAlive)
+                if (this != null && IsAlive && target != null && target.IsAlive)
                     base.Attack(target);
 
-                Destroy(bullet);
+                if (bullet != null) Destroy(bullet);
             });
         }
     }

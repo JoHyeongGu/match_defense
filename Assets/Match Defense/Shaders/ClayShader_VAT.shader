@@ -139,7 +139,7 @@ Shader "Custom/ClayShader_VAT"
             float3 pos1 = lerp(positionOS, sampledPos1, enable1);
             float3 norm1 = lerp(normalOS, sampledNorm1, enable1);
 
-            float progress = saturate((currentTime - transStart) / max(0.0001, _TransitionDuration));
+            float progress = smoothstep(0.0, 1.0, saturate((currentTime - transStart) / max(0.0001, _TransitionDuration)));
             float blendWeight = (targetSlot > 0.5) ? progress : (1.0 - progress);
 
             float3 finalPosOS = lerp(pos0, pos1, blendWeight);

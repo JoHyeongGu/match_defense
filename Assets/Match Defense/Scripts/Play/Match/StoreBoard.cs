@@ -178,18 +178,39 @@ namespace MatchDefense.Match
                 slots[i].ResetState();
         }
 
+        public List<UnplacedUnitBonusEntry> GetUnplacedUnitsSnapshot()
+        {
+            var result = new List<UnplacedUnitBonusEntry>();
+            for (int i = 0; i < MaxSlots; i++)
+            {
+                if (slots[i] != null && slots[i].IsBound && slots[i].IsUnlocked && slots[i].AvailableUnits > 0)
+                {
+                    result.Add(new UnplacedUnitBonusEntry
+                    {
+                        thumbnailSprite = slots[i].ThumbnailSprite,
+                        count = slots[i].AvailableUnits
+                    });
+                }
+            }
+            return result;
+        }
+
         private void UpdateBoardLayout()
         {
             float availW = contentRect.width;
             float availH = contentRect.height;
             if (float.IsNaN(availW) || float.IsNaN(availH) || availW <= 0f || availH <= 0f) return;
 
-            float denomX = MaxSlots + (MaxSlots - 1) * slotSpacing;
-            float frameSize = Mathf.Max(0f, Mathf.Min(availW / denomX, availH)) * frameScale;
+            style.justifyContent = Justify.Center;
+            float gap = Mathf.Clamp(availW * 0.014f, 8f, 18f);
+            float safeSidePad = 20f;
+            float maxSlotW = Mathf.Max(0f, (availW - safeSidePad - gap * (MaxSlots - 1)) / MaxSlots);
+            float frameSize = Mathf.Min(availH, maxSlotW);
             float fontSize = frameSize * countFontScale;
+            float halfGap = gap * 0.5f;
 
             for (int i = 0; i < MaxSlots; i++)
-                slots[i]?.SetFrameLayout(frameSize, fontSize);
+                slots[i]?.SetFrameLayout(frameSize, fontSize, halfGap);
         }
 
         private void ApplySliderSettings()
@@ -229,6 +250,9 @@ namespace MatchDefense.Match
             public bool IsBound { get; private set; }
             public bool IsUnlocked { get; private set; }
             public int AvailableUnits => availableUnits;
+            public Sprite ThumbnailSprite => data != null
+                ? (data.thumbnailSprite != null ? data.thumbnailSprite : data.itemVisual.defaultSprite)
+                : null;
 
             private MonoBehaviour runner;
             private MatchUnitData data;
@@ -326,10 +350,13 @@ namespace MatchDefense.Match
                 RegisterCallback<PointerCancelEvent>(OnPointerCancel);
             }
 
-            public void SetFrameLayout(float size, float fontSize)
+            public void SetFrameLayout(float size, float fontSize, float horizontalMargin)
             {
                 style.width = size;
                 style.height = size;
+                style.marginLeft = horizontalMargin;
+                style.marginRight = horizontalMargin;
+                style.flexShrink = 0;
                 countLabel.style.fontSize = fontSize;
                 lockFallbackLabel.style.fontSize = Mathf.Max(10f, fontSize * 0.85f);
             }

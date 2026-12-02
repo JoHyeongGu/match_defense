@@ -4,7 +4,7 @@
     right: 0;
     top: 0;
     bottom: 0;
-    background-color: rgba(16, 8, 3, 0.78);
+    background-color: rgba(12, 6, 3, 0.78);
     justify-content: center;
     align-items: center;
 }
@@ -17,9 +17,9 @@
     position: absolute;
     top: 3.5%;
     right: 4%;
-    height: 5.2%;
-    min-width: 30%;
-    padding: 10px 26px 10px 14px;
+    height: 5.8%;
+    min-width: 34%;
+    padding: 10px 28px 10px 16px;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -29,8 +29,8 @@
     -unity-slice-top: 10;
     -unity-slice-right: 10;
     -unity-slice-bottom: 10;
-    border-radius: 26px;
-    filter: drop-shadow(0 4 8 rgba(0, 0, 0, 0.5));
+    border-radius: 28px;
+    filter: drop-shadow(0 6 12 rgba(0, 0, 0, 0.55));
     transform-origin: center;
 }
 
@@ -53,7 +53,7 @@
     padding: 0;
     -unity-font-definition: resource("Hakgyoansim Dunggeunmiso TTF B");
     -unity-text-align: middle-center;
-    font-size: 32px;
+    font-size: 34px;
     color: rgb(146, 76, 12);
 }
 
@@ -64,31 +64,25 @@
     padding: 0;
     -unity-font-definition: resource("Hakgyoansim Dunggeunmiso TTF B");
     -unity-text-align: middle-right;
-    font-size: 40px;
+    font-size: 44px;
     color: rgb(255, 244, 214);
-    text-shadow: 2px 2px 3px rgba(0, 0, 0, 0.55);
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6);
 }
 
-.result-window {
-    width: 88%;
-    max-width: 900px;
-    padding: 46px 40px;
+.result-frameless {
+    width: 94%;
+    max-width: 980px;
+    padding: 20px 18px;
     flex-direction: column;
     align-items: center;
-    background-image: url("project://database/Assets/Match%20Defense/Sprites/UI/Clay_Rects.png?fileID=-981860313&guid=d8cd81cc99e6902459f2c392b35ef169&type=3#Clay_Rects_4");
-    -unity-background-image-tint-color: rgb(110, 62, 30);
-    -unity-slice-left: 10;
-    -unity-slice-top: 10;
-    -unity-slice-right: 10;
-    -unity-slice-bottom: 10;
-    filter: drop-shadow(0 10 20 rgba(0, 0, 0, 0.65));
+    background-color: rgba(0, 0, 0, 0);
     transform-origin: center;
 }
 
 .result-success-image {
-    width: 260px;
-    height: 180px;
-    margin-bottom: 12px;
+    width: 320px;
+    height: 210px;
+    margin-bottom: 10px;
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
@@ -97,127 +91,147 @@
 
 .result-title {
     width: 100%;
-    margin-bottom: 18px;
+    margin-bottom: 24px;
     -unity-font-definition: resource("Hakgyoansim Dunggeunmiso TTF B");
     -unity-text-align: middle-center;
-    font-size: 62px;
-    color: rgb(255, 234, 152);
-    text-shadow: 2px 4px 6px rgba(0, 0, 0, 0.6);
+    font-size: 84px;
+    color: rgb(255, 234, 146);
+    text-shadow: 0 6px 14px rgba(0, 0, 0, 0.85);
     transform-origin: center;
+}
+
+.result-title--defeat {
+    color: rgb(255, 118, 96);
+    font-size: 92px;
+    margin-bottom: 18px;
 }
 
 .result-stars-row {
     width: 100%;
-    height: 92px;
-    margin-bottom: 24px;
+    height: 146px;
+    margin-bottom: 30px;
     flex-direction: row;
     justify-content: center;
     align-items: center;
 }
 
 .result-star {
-    width: 82px;
-    height: 82px;
-    margin-left: 8px;
-    margin-right: 8px;
+    width: 126px;
+    height: 126px;
+    margin-left: 10px;
+    margin-right: 10px;
     background-image: url("project://database/Assets/Match%20Defense/Sprites/Lobby/Clay_Star.png?fileID=-1635362499&guid=1d4a53bac73772346b4713bf5106a78c&type=3#Clay_Star_1");
     -unity-background-image-tint-color: rgb(255, 206, 28);
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
     transform-origin: center;
-    filter: drop-shadow(0 4 6 rgba(0, 0, 0, 0.55));
+    filter: drop-shadow(0 6 10 rgba(0, 0, 0, 0.7));
 }
 
 .result-star--empty {
     -unity-background-image-tint-color: rgb(42, 30, 22);
-    opacity: 0.72;
+    opacity: 0.65;
 }
 
-.result-wave-label {
-    width: 100%;
+.result-reward-strip {
+    width: 86%;
+    padding: 18px 34px;
     margin-bottom: 24px;
-    -unity-font-definition: resource("Hakgyoansim Dunggeunmiso TTF B");
-    -unity-text-align: middle-center;
-    font-size: 40px;
-    color: rgb(255, 240, 222);
-}
-
-.result-reward-box {
-    width: 100%;
-    padding: 24px 28px;
-    margin-bottom: 30px;
-    flex-direction: column;
-    align-items: stretch;
-    background-image: url("project://database/Assets/Match%20Defense/Sprites/UI/Clay_Rects.png?fileID=-981860313&guid=d8cd81cc99e6902459f2c392b35ef169&type=3#Clay_Rects_4");
-    -unity-background-image-tint-color: rgb(74, 40, 18);
-    -unity-slice-left: 8;
-    -unity-slice-top: 8;
-    -unity-slice-right: 8;
-    -unity-slice-bottom: 8;
-}
-
-.result-reward-row {
-    width: 100%;
-    height: 60px;
+    border-radius: 30px;
+    background-color: rgba(48, 24, 10, 0.72);
+    border-width: 3px;
+    border-color: rgba(255, 214, 112, 0.45);
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
 }
 
 .result-reward-line {
     -unity-font-definition: resource("Hakgyoansim Dunggeunmiso TTF B");
-    font-size: 34px;
-    color: rgb(246, 222, 196);
+    font-size: 42px;
+    color: rgb(255, 240, 218);
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
 }
 
 .result-reward-amount {
     -unity-font-definition: resource("Hakgyoansim Dunggeunmiso TTF B");
-    font-size: 40px;
-    color: rgb(255, 214, 72);
-    text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.5);
+    font-size: 52px;
+    color: rgb(255, 214, 68);
+    text-shadow: 2px 3px 6px rgba(0, 0, 0, 0.75);
 }
 
-.result-turn-row {
-    width: 100%;
-    height: 68px;
-    padding: 8px 18px;
-    border-radius: 16px;
-    background-color: rgba(42, 20, 8, 0.65);
-    flex-direction: row;
-    justify-content: space-between;
+.result-stamp-section {
+    width: 96%;
+    min-height: 150px;
+    margin-bottom: 36px;
+    flex-direction: column;
     align-items: center;
+    justify-content: center;
+}
+
+.result-unit-stamp-row {
+    width: 100%;
+    min-height: 106px;
+    margin-bottom: 12px;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: nowrap;
+}
+
+.result-unit-stamp {
+    width: 96px;
+    height: 96px;
+    border-radius: 48px;
+    background-color: rgb(110, 62, 30);
+    border-width: 5px;
+    border-color: rgb(255, 214, 82);
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
     transform-origin: center;
+    filter: drop-shadow(0 4 8 rgba(0, 0, 0, 0.65));
 }
 
-.result-turn-tag {
-    -unity-font-definition: resource("Hakgyoansim Dunggeunmiso TTF B");
-    font-size: 30px;
-    color: rgb(232, 198, 162);
+.result-unit-stamp-img {
+    width: 78%;
+    height: 78%;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
 }
 
-.result-turn-count {
+.result-unit-bonus-label {
     -unity-font-definition: resource("Hakgyoansim Dunggeunmiso TTF B");
-    font-size: 44px;
-    color: rgb(255, 245, 232);
-    text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.55);
+    font-size: 46px;
+    color: rgb(255, 224, 92);
+    text-shadow: 2px 3px 6px rgba(0, 0, 0, 0.8);
 }
 
-.result-turn-bonus {
+.result-wave-label {
+    padding: 16px 40px;
+    margin-bottom: 48px;
+    border-radius: 28px;
+    background-color: rgba(48, 22, 12, 0.72);
+    border-width: 3px;
+    border-color: rgba(255, 168, 128, 0.4);
     -unity-font-definition: resource("Hakgyoansim Dunggeunmiso TTF B");
-    font-size: 34px;
-    color: rgb(255, 214, 72);
+    -unity-text-align: middle-center;
+    font-size: 50px;
+    color: rgb(255, 240, 222);
+    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.75);
 }
 
 .result-btn-row {
-    width: 100%;
+    width: 92%;
     flex-direction: row;
     justify-content: space-between;
+    margin-top: 8px;
 }
 
 .result-btn {
-    height: 88px;
+    height: 112px;
     margin: 0;
     padding: 0;
     border-width: 0;
@@ -229,11 +243,12 @@
     -unity-slice-bottom: 7;
     -unity-font-definition: resource("Hakgyoansim Dunggeunmiso TTF B");
     -unity-text-align: middle-center;
-    font-size: 36px;
+    font-size: 44px;
     color: rgb(255, 245, 232);
-    text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.5);
+    text-shadow: 2px 3px 5px rgba(0, 0, 0, 0.6);
     transition-property: scale;
     transition-duration: 0.1s;
+    filter: drop-shadow(0 6 10 rgba(0, 0, 0, 0.55));
 }
 
 .result-btn:active {
@@ -241,13 +256,13 @@
 }
 
 .result-btn--half {
-    width: 48%;
+    width: 47.5%;
 }
 
 .result-btn--primary {
-    -unity-background-image-tint-color: rgb(198, 122, 52);
+    -unity-background-image-tint-color: rgb(206, 126, 52);
 }
 
 .result-btn--secondary {
-    -unity-background-image-tint-color: rgb(138, 78, 38);
+    -unity-background-image-tint-color: rgb(142, 80, 40);
 }

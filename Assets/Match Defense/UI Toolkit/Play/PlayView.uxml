@@ -5,21 +5,7 @@
             <ui:VisualElement name="hp-group" picking-mode="Ignore" class="hp-group">
                 <ui:VisualElement name="hp-bar-bg" picking-mode="Ignore" class="hp-bar-bg">
                     <ui:VisualElement name="hp-bar-fill" picking-mode="Ignore" class="hp-bar-fill"/>
-                    <!-- 비커 세로 눈금선 5개 -->
-                    <ui:VisualElement name="hp-tick-0" picking-mode="Ignore" class="hp-tick"/>
-                    <ui:VisualElement name="hp-tick-1" picking-mode="Ignore" class="hp-tick"/>
-                    <ui:VisualElement name="hp-tick-2" picking-mode="Ignore" class="hp-tick"/>
-                    <ui:VisualElement name="hp-tick-3" picking-mode="Ignore" class="hp-tick"/>
-                    <ui:VisualElement name="hp-tick-4" picking-mode="Ignore" class="hp-tick"/>
                     <ui:Label text="HP 20 / 20" name="hp-text" picking-mode="Ignore" class="hp-text"/>
-                </ui:VisualElement>
-                <!-- 각 비커 눈금 아래에 배치되는 3D 클레이 별 5개 -->
-                <ui:VisualElement name="hp-stars-row" picking-mode="Ignore" class="hp-stars-row">
-                    <ui:VisualElement name="hp-star-0" picking-mode="Ignore" class="hp-star"/>
-                    <ui:VisualElement name="hp-star-1" picking-mode="Ignore" class="hp-star"/>
-                    <ui:VisualElement name="hp-star-2" picking-mode="Ignore" class="hp-star"/>
-                    <ui:VisualElement name="hp-star-3" picking-mode="Ignore" class="hp-star"/>
-                    <ui:VisualElement name="hp-star-4" picking-mode="Ignore" class="hp-star"/>
                 </ui:VisualElement>
                 <ui:VisualElement name="hp-heart" picking-mode="Ignore" class="hp-heart"/>
             </ui:VisualElement>

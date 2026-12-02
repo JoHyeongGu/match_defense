@@ -46,13 +46,13 @@ pause_title,일시정지,PAUSE
 setting_title,설정,SETTINGS
 setting_lang_value,한국어 (KO),English (EN)
 setting_reset_btn,초기화,RESET
-setting_reset_confirm_msg,모든 진행 데이터(코인, 유닛, 스테이지)를 초기화할까요?,Reset all progress data (coins, units, stages)?
+setting_reset_confirm_msg,"모든 진행 데이터(코인, 유닛, 스테이지)를 초기화할까요?","Reset all progress data (coins, units, stages)?"
 common_cancel,취소,CANCEL
 common_confirm,확인,CONFIRM
 pause_resume,계속하기,RESUME
 pause_restart,다시 플레이,RETRY
 pause_lobby,로비로,LOBBY
-endless_prompt_desc,40웨이브 생존에 성공했어요! 무한 모드로 더 도전할까요, 아니면 보상을 받고 끝낼까요?,You survived Wave 40! Continue in Endless Mode or stop and claim your rewards?
+endless_prompt_desc,"40웨이브 생존에 성공했어요! 무한 모드로 더 도전할까요, 아니면 보상을 받고 끝낼까요?","You survived Wave 40! Continue in Endless Mode or stop and claim your rewards?"
 endless_continue_btn,계속하기,CONTINUE
 endless_stop_btn,나가기,EXIT
 result_victory,스테이지 클리어!,STAGE CLEAR!
@@ -99,3 +99,45 @@ enemy_slime_name,블롬,Blom (Slime Nav)
 enemy_slime_desc,지나간 자리에 적을 가속시키는 노란 점액 생성,Leaves a yellow speed-boost slime trail
 enemy_boss_name,검은 빵 곰팡이 본체,Giant Black Mold Core
 enemy_boss_desc,주기적으로 곰팡이를 소환하는 주방의 보스,Kitchen boss that summons mold minions
+play_wave,웨이브,WAVE
+play_endless,무한모드,ENDLESS
+play_auto,자동,Auto
+stat_atk,공격력,ATK
+stat_atk_spd,공격속도,ATK SPD
+setting_bgm,배경음,BGM
+setting_sfx,효과음,SFX
+setting_vibration,진동,VIBRATION
+setting_language,언어,LANGUAGE
+setting_data,데이터,DATA
+common_on,켜짐,ON
+common_off,꺼짐,OFF
+store_drag_3d_hint,드래그하여 360° 회전,Drag to rotate 360°
+q_match_1,블록 5회 매치하기,Match blocks 5 times
+q_match_2,블록 20회 매치하기,Match blocks 20 times
+q_match_3,블록 50회 매치하기,Match blocks 50 times
+q_match_4,블록 120회 매치하기,Match blocks 120 times
+q_place_1,유닛 3회 배치하기,Deploy 3 units
+q_place_2,유닛 15회 배치하기,Deploy 15 units
+q_place_3,유닛 40회 배치하기,Deploy 40 units
+q_place_4,유닛 100회 배치하기,Deploy 100 units
+q_kill_1,적 15마리 처치하기,Defeat 15 enemies
+q_kill_2,적 60마리 처치하기,Defeat 60 enemies
+q_kill_3,적 180마리 처치하기,Defeat 180 enemies
+q_kill_4,적 450마리 처치하기,Defeat 450 enemies
+q_gacha_1,상점에서 유닛 1회 뽑기,Draw a unit 1 time
+q_gacha_2,상점에서 유닛 5회 뽑기,Draw units 5 times
+q_gacha_3,상점에서 유닛 15회 뽑기,Draw units 15 times
+q_upgrade_1,유닛 1회 강화하기,Upgrade a unit 1 time
+q_upgrade_2,유닛 3회 강화하기,Upgrade units 3 times
+q_upgrade_3,유닛 8회 강화하기,Upgrade units 8 times
+q_clear_1,스테이지 1회 클리어하기,Clear 1 stage
+q_clear_2,스테이지 3회 클리어하기,Clear 3 stages
+q_clear_3,스테이지 8회 클리어하기,Clear 8 stages
+q_clear_4,스테이지 15회 클리어하기,Clear 15 stages
+unit_bread_desc,가장 가까운 곰팡이를 빠르고 성실하게 막아내는 든든한 기본 빵이에요!,A dependable front-line bread that swiftly attacks nearby molds!
+unit_baguette_desc,단단하고 길쭉한 몸으로 멀리 있는 적까지 묵직하게 공격해요!,Strikes distant enemies with heavy hits using its long crispy body!
+unit_soboro_desc,주변의 여러 곰팡이를 한꺼번에 빙글빙글 공격하는 광역 빵이에요!,Spins to hit multiple nearby molds at once with area damage!
+unit_pretzel_desc,아주 먼 거리에서도 짭짤한 소금탄으로 적을 정확히 저격해요!,Snipes distant enemies accurately with salty projectiles from afar!
+unit_strawberry_jam_desc,달콤끈적한 딸기잼을 던져 빠른 곰팡이들의 발을 꽁꽁 묶어줘요!,Throws sticky jam to dramatically slow down fast-moving molds!
+unit_butter_desc,주변 아군 빵들에게 고소한 버터를 발라 공격력과 속도를 높여줘요!,Boosts nearby allies' attack power and speed with rich butter!
+tut_s1_store_bonus,"매치를 많이 해서 유닛을 잔뜩 충전해 두세요!\n배치하지 않고 남은 유닛은 클리어 시 보너스 코인이 돼요!","Keep matching to charge extra units!\nUnused charged units turn into bonus coins when you clear the stage!"

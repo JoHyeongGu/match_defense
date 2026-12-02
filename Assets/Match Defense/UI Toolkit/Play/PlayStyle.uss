@@ -174,9 +174,9 @@
     height: 16%;
     flex-shrink: 0;
     flex-direction: row;
-    justify-content: space-around;
+    justify-content: center;
     align-items: center;
-    padding: 1.5% 2% 3% 2%;
+    padding: 0.5% 1.5% 0.5% 1.5%;
     transition-property: translate;
     transition-duration: 0.5s;
     transition-timing-function: ease-in;
@@ -642,35 +642,47 @@
 
 .hp-stars-row {
     position: absolute;
-    left: 11%;
+    left: 0;
     right: 0;
-    top: 56%;
-    height: 34%;
+    top: 0;
+    bottom: 0;
 }
 
 .hp-star {
     position: absolute;
-    top: 0;
-    height: 100%;
+    top: 50%;
+    height: 68%;
     width: auto;
     aspect-ratio: 1;
-    translate: -50% 0;
+    translate: -50% -50%;
     background-image: url("project://database/Assets/Match%20Defense/Sprites/Lobby/Clay_Star.png?fileID=-1635362499&guid=1d4a53bac73772346b4713bf5106a78c&type=3#Clay_Star_1");
-    -unity-background-image-tint-color: rgb(255, 206, 28);
+    -unity-background-image-tint-color: rgb(255, 212, 48);
+    opacity: 0.52;
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
     transform-origin: center;
-    filter: drop-shadow(0 2 3 rgba(0, 0, 0, 0.5));
 }
 
 .hp-star--lost {
-    -unity-background-image-tint-color: rgb(36, 28, 24);
-    opacity: 0.82;
+    -unity-background-image-tint-color: rgb(24, 18, 16);
+    opacity: 0.42;
 }
 
 .hp-heart {
     top: 0;
     height: 58%;
+    transform-origin: center;
+}
+
+.star-loss-icon {
+    width: 48px;
+    height: 48px;
+    margin-left: 5px;
+    margin-right: 5px;
+    background-image: url("project://database/Assets/Match%20Defense/Sprites/Lobby/Clay_Star.png?fileID=-1635362499&guid=1d4a53bac73772346b4713bf5106a78c&type=3#Clay_Star_1");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
     transform-origin: center;
 }

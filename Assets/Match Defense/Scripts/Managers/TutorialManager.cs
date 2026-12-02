@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
+using DG.Tweening;
 using MatchDefense.Defense;
 using MatchDefense.Match;
 
@@ -43,7 +44,7 @@ namespace MatchDefense.Tutorial
         [Tooltip("Localization key from UIManager CSV")]
         public string messageLocalizationKey = "tut_s1_welcome";
 
-        [Header("Highlight (Spotlight)")]
+        [Header("Highlight Spotlight")]
         public TutorialHighlightType highlightType = TutorialHighlightType.None;
         [Tooltip("Target UXML element name when highlightType is UIElement")]
         public string targetElementName;
@@ -97,7 +98,7 @@ namespace MatchDefense.Tutorial
         [SerializeField] private float defaultWatchEnemyTimeScale = 2.5f;
         [SerializeField] private List<TutorialStep> steps = new List<TutorialStep>();
 
-        [Header("<color=yellow>Enemy First-Appear Intro (Stage 2+)</color>")]
+        [Header("<color=yellow>Enemy First-Appear Intro Stage 2+</color>")]
         [SerializeField] private List<EnemyIntroTrigger> enemyIntroTriggers = new List<EnemyIntroTrigger>();
 
         public bool IsTutorialRunning { get; private set; }
@@ -130,6 +131,7 @@ namespace MatchDefense.Tutorial
         private EnemyIntroTrigger _activeEnemyIntro;
         private bool _isRegisteredToPanel;
         private bool _hasAttemptedAutoStart;
+        private Tween _spotlightPulseTween;
 
         private void Awake()
         {
@@ -163,6 +165,7 @@ namespace MatchDefense.Tutorial
 
             UnsubscribeGameplayEvents();
             UnhookCurrentTarget();
+            StopSpotlightPulse();
 
             GameManager.Instance?.SetTutorialTimeScale(1f);
 
@@ -496,6 +499,12 @@ namespace MatchDefense.Tutorial
         public void SetOverlayHiddenTemporarily(bool hidden)
         {
             if (_overlayRoot == null) return;
+            if (!hidden && !IsTutorialRunning && !_isEnemyIntroPopupActive)
+            {
+                _overlayRoot.style.display = DisplayStyle.None;
+                StopSpotlightPulse();
+                return;
+            }
             _overlayRoot.style.display = hidden ? DisplayStyle.None : DisplayStyle.Flex;
         }
         #endregion
@@ -569,6 +578,7 @@ namespace MatchDefense.Tutorial
             _trackedEnemy = null;
 
             ProgramManager.Instance?.CompleteTutorial(tutorialId);
+            StopSpotlightPulse();
             SetOverlayVisible(false);
             OnTutorialFinished?.Invoke();
         }
@@ -831,7 +841,10 @@ namespace MatchDefense.Tutorial
             SetDimHidden(_dimRight);
 
             if (_spotlightFrame != null)
+            {
                 _spotlightFrame.style.display = DisplayStyle.None;
+                StopSpotlightPulse();
+            }
         }
 
         private void UpdateSlotAndFieldSpotlight(string slotElementName, float padding)
@@ -939,7 +952,47 @@ namespace MatchDefense.Tutorial
                 _spotlightFrame.style.top = yMin;
                 _spotlightFrame.style.width = xMax - xMin;
                 _spotlightFrame.style.height = yMax - yMin;
+                UpdateSpotlightPulseState();
             }
+        }
+
+        private bool ShouldPulseSpotlight()
+        {
+            if (!IsTutorialRunning || _isEnemyIntroPopupActive) return false;
+            TutorialStep step = CurrentStep;
+            if (step == null) return false;
+            return step.completionTrigger != TutorialCompletionTrigger.TapAnywhere;
+        }
+
+        private void UpdateSpotlightPulseState()
+        {
+            if (_spotlightFrame == null || _spotlightFrame.panel == null || !ShouldPulseSpotlight())
+            {
+                StopSpotlightPulse();
+                return;
+            }
+
+            if (_spotlightPulseTween != null && _spotlightPulseTween.IsActive())
+                return;
+
+            _spotlightFrame.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(50));
+            _spotlightFrame.style.scale = new Scale(Vector3.one);
+            _spotlightPulseTween = DOVirtual.Float(1f, 1.07f, 0.85f, s =>
+            {
+                if (_spotlightFrame != null && _spotlightFrame.panel != null)
+                    _spotlightFrame.style.scale = new Scale(new Vector3(s, s, 1f));
+            }).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetUpdate(true);
+        }
+
+        private void StopSpotlightPulse()
+        {
+            if (_spotlightPulseTween != null)
+            {
+                _spotlightPulseTween.Kill();
+                _spotlightPulseTween = null;
+            }
+            if (_spotlightFrame != null && _spotlightFrame.panel != null)
+                _spotlightFrame.style.scale = new Scale(Vector3.one);
         }
 
         private static void SetRectPx(VisualElement el, float x, float y, float w, float h)

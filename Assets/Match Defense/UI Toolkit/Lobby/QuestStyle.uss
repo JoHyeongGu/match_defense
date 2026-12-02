@@ -164,3 +164,14 @@
     background-color: rgb(88, 72, 60);
     opacity: 0.65;
 }
+
+.quest-scroll .unity-scroller--vertical,
+.quest-scroll .unity-scroller--horizontal {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+.quest-scroll .unity-scroll-view__content-viewport {
+    overflow: hidden;
+}

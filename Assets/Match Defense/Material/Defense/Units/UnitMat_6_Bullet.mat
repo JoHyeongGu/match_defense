@@ -29,8 +29,8 @@ Material:
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
         m_Texture: {fileID: 2800000, guid: 268b459858782b947afb4f51bf6eecfd, type: 3}
-        m_Scale: {x: 3, y: 10}
-        m_Offset: {x: 0.07, y: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _MainTex:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -41,15 +41,17 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _BumpScale: 0.8
+    - _BumpScale: 2.16
     - _ClaySoftness: 0.395
     - _Displacement: 0.334
     - _Glossiness: 0.1
-    - _Metallic: 0.593
+    - _Metallic: 0.274
     - _NoiseScale: 0.1
-    - _Smoothness: 0.698
+    - _ShadowStrength: 0.6
+    - _Smoothness: 0.454
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _Color: {r: 0.9, g: 0.6, b: 0.5, a: 1}
+    - _ShadowTint: {r: 0.5, g: 0.39999998, b: 0.29999998, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

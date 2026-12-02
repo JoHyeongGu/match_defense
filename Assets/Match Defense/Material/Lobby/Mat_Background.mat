@@ -46,7 +46,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _CubeImage:
-        m_Texture: {fileID: 8900000, guid: 27f5e1ae82d41d74bb56f22fa830263a, type: 3}
+        m_Texture: {fileID: 8900000, guid: ef3374715ef02ec49b730d71b7c67473, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _DetailAlbedoMap:

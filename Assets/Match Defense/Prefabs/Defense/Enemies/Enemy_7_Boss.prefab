@@ -42,9 +42,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 2001001}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 69822aca37492924386a4f72b598d8b0, type: 3}
+  m_Script: {fileID: 11500000, guid: 44a2b3c4d5e64789a0b1c2d3e4f50004, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MatchDefense.Defense.Enemy
+  m_EditorClassIdentifier: Assembly-CSharp::MatchDefense.Defense.BossEnemy
   maxHP: 120
   archetype: 6
   enemyId: enemy_boss
@@ -56,9 +56,9 @@ MonoBehaviour:
   bodyRenderer: {fileID: 2002004}
   applyTintColor: 1
   tintColor: {r: 0.14, g: 0.24, b: 0.14, a: 1}
-  splitSpawnPrefab: {fileID: 2320582986695531841, guid: 872a6262dc9c25b4eae1f1097801513a, type: 3}
-  splitSpawnCount: 2
-  bossSummonInterval: 4.5
+  summonPrefab: {fileID: 2320582986695531841, guid: 872a6262dc9c25b4eae1f1097801513a, type: 3}
+  summonCount: 2
+  summonInterval: 4.5
   assassinTriggerProgress: 0.22
   assassinWarningDuration: 0.4
   assassinLungeDuration: 0.35

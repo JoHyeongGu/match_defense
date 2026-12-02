@@ -126,8 +126,8 @@
     margin-bottom: 0;
     margin-top: 0;
     width: 25%;
-    padding-left: 2%;
-    padding-right: 2%;
+    padding-left: 1%;
+    padding-right: 1%;
     padding-bottom: 3%;
     border-top-left-radius: 10%;
     border-top-right-radius: 10%;
@@ -138,18 +138,18 @@
     border-bottom-width: 3px;
     border-left-width: 3px;
     -unity-text-align: lower-center;
-    font-size: 13px;
+    font-size: 40px;
+    white-space: nowrap;
     justify-content: space-between;
     align-items: center;
     flex-direction: column;
     padding-top: 2%;
     align-content: stretch;
-    -unity-text-auto-size: best-fit 10px 100px;
     transition-property: background-color, border-color;
     transition-duration: 0.1s;
     transition-timing-function: ease-in-out;
-    -unity-font-style: bold;
-    -unity-font-definition: resource("Hakgyoansim Dunggeunmiso TTF R");
+    -unity-font-style: normal;
+    -unity-font-definition: resource("Hakgyoansim Dunggeunmiso TTF B");
 }
 
 .page-tab-btn .unity-button__image {

@@ -5,15 +5,15 @@ Shader "Custom/ClayShader"
         _BaseColor ("Base Color", Color) = (0.9, 0.7, 0.4, 1)
         _BaseMap ("Base Map (RGB)", 2D) = "white" {}
         
-        [Header(Fingerprint and Texture)]
+        [Header(Fingerprint and Tex)]
         _BumpMap ("Fingerprint Normal Map", 2D) = "bump" {}
         _BumpScale ("Normal Intensity", Range(0, 5)) = 1.0
 
-        [Header(Clay Shadow Settings)]
+        [Header(Shadow)]
         _ShadowStrength ("Shadow Strength", Range(0, 1)) = 0.6
         _ShadowTint ("Shadow Tint", Color) = (0.5, 0.4, 0.3, 1)
 
-        [Header(PBR Settings)]
+        [Header(Base Setting)]
         _Smoothness ("Smoothness", Range(0, 1)) = 0.0
         _Metallic ("Metallic", Range(0, 1)) = 0.0
     }

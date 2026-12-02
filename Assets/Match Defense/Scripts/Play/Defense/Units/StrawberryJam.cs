@@ -18,14 +18,20 @@ namespace MatchDefense.Defense.Units
 
         protected override void Attack(Character target)
         {
-            if (target is Enemy enemyTarget)
+            DOVirtual.DelayedCall(hitDelay, () =>
             {
-                ShootBullet(enemyTarget);
-            }
+                if (this == null || !IsAlive) return;
+                if (target is Enemy enemyTarget && enemyTarget != null && enemyTarget.IsAlive)
+                {
+                    ShootBullet(enemyTarget);
+                }
+            }, ignoreTimeScale: false).SetLink(gameObject);
         }
 
         private void ShootBullet(Enemy target)
         {
+            if (target == null || !target.IsAlive || bulletPrefab == null) return;
+
             float arcHeight = 1.0f;
             float flightTime = 0.5f;
 
@@ -45,18 +51,24 @@ namespace MatchDefense.Defense.Units
                 .OnComplete(() =>
                 {
                     scaleSeq.Kill();
-                    Sequence hitSeq = DOTween.Sequence().SetLink(bullet);
-                    hitSeq.Append(bullet.transform.DOScale(new Vector3(0.8f, 0.1f, 0.8f), 0.1f).SetEase(Ease.OutBack));
-                    hitSeq.Append(bullet.transform.DOScale(Vector3.zero, 1f).SetEase(Ease.InQuad));
-                    hitSeq.OnComplete(() => Destroy(bullet));
+                    if (bullet != null)
+                    {
+                        Sequence hitSeq = DOTween.Sequence().SetLink(bullet);
+                        hitSeq.Append(bullet.transform.DOScale(new Vector3(0.8f, 0.1f, 0.8f), 0.1f).SetEase(Ease.OutBack));
+                        hitSeq.Append(bullet.transform.DOScale(Vector3.zero, 1f).SetEase(Ease.InQuad));
+                        hitSeq.OnComplete(() =>
+                        {
+                            if (bullet != null) Destroy(bullet);
+                        });
+                    }
 
                     if (target == null || !target.IsAlive) return;
 
                     target.AddBuff(
                         buffKey,
-                        action: () => target.SetMoveSpeed(buffValue),
+                        action: () => { if (target != null && target.IsAlive) target.SetMoveSpeed(buffValue); },
                         duration: buffDuration,
-                        release: () => target.SetMoveSpeed()
+                        release: () => { if (target != null) target.SetMoveSpeed(); }
                     );
                 });
         }

@@ -42,9 +42,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 2001001}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 69822aca37492924386a4f72b598d8b0, type: 3}
+  m_Script: {fileID: 11500000, guid: 11a2b3c4d5e64789a0b1c2d3e4f50001, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MatchDefense.Defense.Enemy
+  m_EditorClassIdentifier: Assembly-CSharp::MatchDefense.Defense.SplitterEnemy
   maxHP: 12
   archetype: 3
   enemyId: enemy_splitter

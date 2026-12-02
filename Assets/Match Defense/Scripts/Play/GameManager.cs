@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using MatchDefense.Defense;
@@ -14,7 +15,7 @@ namespace MatchDefense
         [Header("<color=yellow>References</color>")]
         [SerializeField] private EnemySpawner enemySpawner;
 
-        [Header("<color=yellow>Stage Identity (-1 = Use ProgramManager Selection)</color>")]
+        [Header("<color=yellow>Stage Identity -1 Uses ProgramManager Selection</color>")]
         [SerializeField] private int mainStageIndexOverride = -1;
         [SerializeField] private int subStageIndexOverride = -1;
 
@@ -26,7 +27,7 @@ namespace MatchDefense
 
         [Header("<color=yellow>Rewards</color>")]
         [SerializeField] private int clearRewardCoins = 100;
-        [SerializeField] private int coinsPerRemainingTurn = 5;
+        [SerializeField] private int coinsPerUnplacedUnit = 25;
 
         [Header("<color=yellow>Wave Settings</color>")]
         [SerializeField] private int baseEnemyCount = 15;
@@ -126,7 +127,7 @@ namespace MatchDefense
                 {
                     if (subCfg.targetClearWave > 0) maxWave = subCfg.targetClearWave;
                     if (subCfg.clearRewardCoins > 0) clearRewardCoins = subCfg.clearRewardCoins;
-                    if (subCfg.coinsPerRemainingTurn >= 0) coinsPerRemainingTurn = subCfg.coinsPerRemainingTurn;
+                    if (subCfg.coinsPerUnplacedUnit >= 0) coinsPerUnplacedUnit = subCfg.coinsPerUnplacedUnit;
                 }
             }
             else
@@ -347,9 +348,16 @@ namespace MatchDefense
 
         private StageRewardSummary BuildRewardSummary(bool cleared)
         {
-            int remainingTurns = MatchManager.Instance != null ? MatchManager.Instance.CurrentTurn : 0;
+            List<UnplacedUnitBonusEntry> unplaced = cleared && MatchManager.Instance != null
+                ? MatchManager.Instance.GetUnplacedChargedUnits()
+                : new List<UnplacedUnitBonusEntry>();
+
+            int unplacedCount = 0;
+            for (int i = 0; i < unplaced.Count; i++)
+                unplacedCount += Mathf.Max(0, unplaced[i].count);
+
             int baseCoins = cleared ? clearRewardCoins : 0;
-            int turnBonus = cleared ? remainingTurns * coinsPerRemainingTurn : 0;
+            int unitBonus = cleared ? unplacedCount * coinsPerUnplacedUnit : 0;
             int stars = cleared ? Mathf.Max(1, CalculateCurrentStars()) : 0;
 
             return new StageRewardSummary
@@ -361,9 +369,10 @@ namespace MatchDefense
                 isStageCleared = cleared,
                 starsEarned = stars,
                 clearCoins = baseCoins,
-                remainingTurns = remainingTurns,
-                turnBonusCoins = turnBonus,
-                totalCoins = baseCoins + turnBonus
+                unplacedUnitCount = unplacedCount,
+                unplacedUnitBonusCoins = unitBonus,
+                totalCoins = baseCoins + unitBonus,
+                unplacedUnits = unplaced
             };
         }
 

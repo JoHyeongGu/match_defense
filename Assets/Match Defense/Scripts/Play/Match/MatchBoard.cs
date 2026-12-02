@@ -800,9 +800,9 @@ namespace MatchDefense.Match
 
             float boost = unlockedCount switch
             {
-                1 => 2.6f,
-                2 => 1.75f,
-                3 => 1.35f,
+                1 => 6.0f,
+                2 => 2.4f,
+                3 => 1.55f,
                 _ => 1.0f
             };
             return baseWeight * boost;

@@ -75,7 +75,7 @@ namespace MatchDefense
         [Header("Gameplay & Rewards")]
         public int targetClearWave = 40;
         public int clearRewardCoins = 100;
-        public int coinsPerRemainingTurn = 5;
+        public int coinsPerUnplacedUnit = 25;
     }
 
     [Serializable]
@@ -111,6 +111,7 @@ namespace MatchDefense
     public class QuestDefinition
     {
         public string questId = "quest_match_5";
+        public string prerequisiteQuestId = "";
         public string titleLocalizationKey = "quest_match_5_title";
         public string fallbackTitle = "Match 5 Times";
         public QuestType questType = QuestType.MatchCount;
@@ -165,6 +166,12 @@ namespace MatchDefense
         public int currentLevel;
     }
 
+    public struct UnplacedUnitBonusEntry
+    {
+        public Sprite thumbnailSprite;
+        public int count;
+    }
+
     public struct StageRewardSummary
     {
         public int mainStageIndex;
@@ -174,8 +181,9 @@ namespace MatchDefense
         public bool isStageCleared;
         public int starsEarned;
         public int clearCoins;
-        public int remainingTurns;
-        public int turnBonusCoins;
+        public int unplacedUnitCount;
+        public int unplacedUnitBonusCoins;
         public int totalCoins;
+        public List<UnplacedUnitBonusEntry> unplacedUnits;
     }
 }

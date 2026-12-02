@@ -38200,7 +38200,6 @@ GameObject:
   - component: {fileID: 7074216731192264259}
   - component: {fileID: 1169802161538921458}
   - component: {fileID: 4574592801173392216}
-  - component: {fileID: 1606999677339683305}
   m_Layer: 0
   m_Name: Background
   m_TagString: Untagged
@@ -38521,28 +38520,6 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1637949545109883626}
-  m_Mesh: {fileID: 0}
---- !u!64 &1606999677339683305
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1637949545109883626}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
   m_Mesh: {fileID: 0}
 --- !u!1 &1732762148276699757
 GameObject:
@@ -164027,12 +164004,14 @@ ParentConstraint:
   m_Enabled: 1
   serializedVersion: 2
   m_Weight: 0
-  m_TranslationAtRest: {x: -5.5303855, y: 5.396056, z: 7.924232}
-  m_RotationAtRest: {x: 0, y: 173.91768, z: 0}
+  m_TranslationAtRest: {x: -5.47, y: 5.591, z: 7.981}
+  m_RotationAtRest: {x: 0.23610939, y: 173.67241, z: 0.045307852}
   m_TranslationOffsets:
-  - {x: 0, y: 1.1260562, z: 0.005801201}
+  - {x: -0.00078964233, y: 1.1254845, z: -0.004096985}
+  - {x: 0.7216728, y: 0.2754631, z: -0.8185606}
   m_RotationOffsets:
-  - {x: 0, y: 0, z: 0}
+  - {x: 1.5253364, y: -18.94226, z: 4.233211}
+  - {x: 55.10761, y: 66.54767, z: -63.21335}
   m_AffectTranslationX: 1
   m_AffectTranslationY: 1
   m_AffectTranslationZ: 1
@@ -164040,10 +164019,12 @@ ParentConstraint:
   m_AffectRotationY: 1
   m_AffectRotationZ: 1
   m_Active: 1
-  m_IsLocked: 0
+  m_IsLocked: 1
   m_Sources:
   - sourceTransform: {fileID: 4482279828132716949}
     weight: 1
+  - sourceTransform: {fileID: 2215327958058578995}
+    weight: 0
 --- !u!1 &7744445623534804187
 GameObject:
   m_ObjectHideFlags: 0
@@ -168569,7 +168550,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7828429287304144277}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.011217454, y: 0.76889473, z: 0.031076336, w: 0.6385212}
+  m_LocalRotation: {x: 0.018702164, y: 0.76874906, z: 0.037290916, w: 0.6381884}
   m_LocalPosition: {x: 10.502001, y: 4.66, z: -5.6900005}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0

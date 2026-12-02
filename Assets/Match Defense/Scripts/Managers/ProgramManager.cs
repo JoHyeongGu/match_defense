@@ -69,6 +69,7 @@ namespace MatchDefense
                 _panelRenderer = GetComponent<PanelRenderer>();
                 _panelRenderer.RegisterUIReloadCallback(OnUIReload);
 
+                EnsureStagedQuestChain();
                 LoadPlayerData();
             }
             else
@@ -324,6 +325,77 @@ namespace MatchDefense
         #endregion
 
         #region Quest System
+        private void EnsureStagedQuestChain()
+        {
+            if (questDefinitions == null)
+                questDefinitions = new List<QuestDefinition>();
+
+            HashSet<string> existingIds = new HashSet<string>();
+            for (int i = 0; i < questDefinitions.Count; i++)
+            {
+                if (questDefinitions[i] != null && !string.IsNullOrEmpty(questDefinitions[i].questId))
+                    existingIds.Add(questDefinitions[i].questId);
+            }
+
+            void AddIfMissing(string id, string prereq, string locKey, string fallback, QuestType type, int target, int reward)
+            {
+                if (existingIds.Contains(id)) return;
+                existingIds.Add(id);
+                questDefinitions.Add(new QuestDefinition
+                {
+                    questId = id,
+                    prerequisiteQuestId = prereq,
+                    titleLocalizationKey = locKey,
+                    fallbackTitle = fallback,
+                    questType = type,
+                    targetCount = target,
+                    rewardCoins = reward
+                });
+            }
+
+            // Match chain
+            AddIfMissing("q_match_1", "", "q_match_1", "Match blocks 5 times", QuestType.MatchCount, 5, 60);
+            AddIfMissing("q_match_2", "q_match_1", "q_match_2", "Match blocks 20 times", QuestType.MatchCount, 20, 120);
+            AddIfMissing("q_match_3", "q_match_2", "q_match_3", "Match blocks 50 times", QuestType.MatchCount, 50, 220);
+            AddIfMissing("q_match_4", "q_match_3", "q_match_4", "Match blocks 120 times", QuestType.MatchCount, 120, 400);
+
+            // Unit placement chain
+            AddIfMissing("q_place_1", "", "q_place_1", "Deploy 3 units", QuestType.PlaceUnit, 3, 60);
+            AddIfMissing("q_place_2", "q_place_1", "q_place_2", "Deploy 15 units", QuestType.PlaceUnit, 15, 130);
+            AddIfMissing("q_place_3", "q_place_2", "q_place_3", "Deploy 40 units", QuestType.PlaceUnit, 40, 250);
+            AddIfMissing("q_place_4", "q_place_3", "q_place_4", "Deploy 100 units", QuestType.PlaceUnit, 100, 450);
+
+            // Enemy kill chain
+            AddIfMissing("q_kill_1", "", "q_kill_1", "Defeat 15 enemies", QuestType.KillEnemy, 15, 80);
+            AddIfMissing("q_kill_2", "q_kill_1", "q_kill_2", "Defeat 60 enemies", QuestType.KillEnemy, 60, 160);
+            AddIfMissing("q_kill_3", "q_kill_2", "q_kill_3", "Defeat 180 enemies", QuestType.KillEnemy, 180, 320);
+            AddIfMissing("q_kill_4", "q_kill_3", "q_kill_4", "Defeat 450 enemies", QuestType.KillEnemy, 450, 600);
+
+            // Gacha draw chain
+            AddIfMissing("q_gacha_1", "", "q_gacha_1", "Draw a unit 1 time", QuestType.DrawGacha, 1, 80);
+            AddIfMissing("q_gacha_2", "q_gacha_1", "q_gacha_2", "Draw units 5 times", QuestType.DrawGacha, 5, 180);
+            AddIfMissing("q_gacha_3", "q_gacha_2", "q_gacha_3", "Draw units 15 times", QuestType.DrawGacha, 15, 360);
+
+            // Upgrade chain
+            AddIfMissing("q_upgrade_1", "", "q_upgrade_1", "Upgrade a unit 1 time", QuestType.UpgradeUnit, 1, 100);
+            AddIfMissing("q_upgrade_2", "q_upgrade_1", "q_upgrade_2", "Upgrade units 3 times", QuestType.UpgradeUnit, 3, 220);
+            AddIfMissing("q_upgrade_3", "q_upgrade_2", "q_upgrade_3", "Upgrade units 8 times", QuestType.UpgradeUnit, 8, 450);
+
+            // Stage clear chain
+            AddIfMissing("q_clear_1", "", "q_clear_1", "Clear 1 stage", QuestType.ClearStage, 1, 100);
+            AddIfMissing("q_clear_2", "q_clear_1", "q_clear_2", "Clear 3 stages", QuestType.ClearStage, 3, 220);
+            AddIfMissing("q_clear_3", "q_clear_2", "q_clear_3", "Clear 8 stages", QuestType.ClearStage, 8, 420);
+            AddIfMissing("q_clear_4", "q_clear_3", "q_clear_4", "Clear 15 stages", QuestType.ClearStage, 15, 750);
+        }
+
+        public bool IsQuestUnlocked(QuestDefinition def)
+        {
+            if (def == null) return false;
+            if (string.IsNullOrEmpty(def.prerequisiteQuestId)) return true;
+            QuestProgressRecord prereqRec = GetQuestProgress(def.prerequisiteQuestId);
+            return prereqRec != null && prereqRec.isClaimed;
+        }
+
         public QuestProgressRecord GetQuestProgress(string questId)
         {
             for (int i = 0; i < _saveData.questProgress.Count; i++)

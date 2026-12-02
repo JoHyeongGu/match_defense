@@ -17,6 +17,15 @@ namespace MatchDefense.UI
         private VisualElement _overlay;
         private Label _titleLabel;
         private Button _closeBtn;
+
+        private Label _bgmLabel;
+        private Label _sfxLabel;
+        private Label _vibrationLabel;
+        private Label _languageLabel;
+        private Label _dataLabel;
+        private Label _vibrationOnTxt;
+        private Label _vibrationOffTxt;
+
         private Slider _bgmSlider;
         private Slider _sfxSlider;
         private Toggle _vibrationToggle;
@@ -70,6 +79,15 @@ namespace MatchDefense.UI
 
             _titleLabel = _overlay.Q<Label>("pause-title");
             _closeBtn = _overlay.Q<Button>("pause-close-btn");
+
+            _bgmLabel = _overlay.Q<Label>("setting-bgm-label");
+            _sfxLabel = _overlay.Q<Label>("setting-sfx-label");
+            _vibrationLabel = _overlay.Q<Label>("setting-vibration-label");
+            _languageLabel = _overlay.Q<Label>("setting-language-label");
+            _dataLabel = _overlay.Q<Label>("setting-data-label");
+            _vibrationOnTxt = _overlay.Q<Label>("vibration-on-txt");
+            _vibrationOffTxt = _overlay.Q<Label>("vibration-off-txt");
+
             _bgmSlider = _overlay.Q<Slider>("bgm-slider");
             _sfxSlider = _overlay.Q<Slider>("sfx-slider");
             _vibrationToggle = _overlay.Q<Toggle>("vibration-toggle");
@@ -171,29 +189,22 @@ namespace MatchDefense.UI
                 _titleLabel.text = GetTextOrFallback(key, _isPlaySceneMode ? "PAUSE" : "SETTINGS");
             }
 
-            if (_languageBtn != null)
-                _languageBtn.text = GetTextOrFallback("setting_lang_value", "KO / EN");
+            if (_bgmLabel != null) _bgmLabel.text = GetTextOrFallback("setting_bgm", "BGM");
+            if (_sfxLabel != null) _sfxLabel.text = GetTextOrFallback("setting_sfx", "SFX");
+            if (_vibrationLabel != null) _vibrationLabel.text = GetTextOrFallback("setting_vibration", "VIBRATION");
+            if (_languageLabel != null) _languageLabel.text = GetTextOrFallback("setting_language", "LANGUAGE");
+            if (_dataLabel != null) _dataLabel.text = GetTextOrFallback("setting_data", "DATA");
+            if (_vibrationOnTxt != null) _vibrationOnTxt.text = GetTextOrFallback("common_on", "ON");
+            if (_vibrationOffTxt != null) _vibrationOffTxt.text = GetTextOrFallback("common_off", "OFF");
 
-            if (_resetDataBtn != null)
-                _resetDataBtn.text = GetTextOrFallback("setting_reset_btn", "RESET");
-
-            if (_resetConfirmText != null)
-                _resetConfirmText.text = GetTextOrFallback("setting_reset_confirm_msg", "Reset all game data?");
-
-            if (_resetCancelBtn != null)
-                _resetCancelBtn.text = GetTextOrFallback("common_cancel", "CANCEL");
-
-            if (_resetConfirmBtn != null)
-                _resetConfirmBtn.text = GetTextOrFallback("common_confirm", "CONFIRM");
-
-            if (_resumeBtn != null)
-                _resumeBtn.text = GetTextOrFallback("pause_resume", "RESUME");
-
-            if (_restartBtn != null)
-                _restartBtn.text = GetTextOrFallback("pause_restart", "RESTART");
-
-            if (_lobbyBtn != null)
-                _lobbyBtn.text = GetTextOrFallback("pause_lobby", "LOBBY");
+            if (_languageBtn != null) _languageBtn.text = GetTextOrFallback("setting_lang_value", "KO / EN");
+            if (_resetDataBtn != null) _resetDataBtn.text = GetTextOrFallback("setting_reset_btn", "RESET");
+            if (_resetConfirmText != null) _resetConfirmText.text = GetTextOrFallback("setting_reset_confirm_msg", "Reset all game data?");
+            if (_resetCancelBtn != null) _resetCancelBtn.text = GetTextOrFallback("common_cancel", "CANCEL");
+            if (_resetConfirmBtn != null) _resetConfirmBtn.text = GetTextOrFallback("common_confirm", "CONFIRM");
+            if (_resumeBtn != null) _resumeBtn.text = GetTextOrFallback("pause_resume", "RESUME");
+            if (_restartBtn != null) _restartBtn.text = GetTextOrFallback("pause_restart", "RESTART");
+            if (_lobbyBtn != null) _lobbyBtn.text = GetTextOrFallback("pause_lobby", "LOBBY");
         }
 
         private static string GetTextOrFallback(string key, string fallback)
@@ -211,20 +222,23 @@ namespace MatchDefense.UI
 
         private void OnBgmChanged(ChangeEvent<float> evt) => ProgramManager.Instance?.SetBgmVolume(evt.newValue);
         private void OnSfxChanged(ChangeEvent<float> evt) => ProgramManager.Instance?.SetSfxVolume(evt.newValue);
-        private void OnVibrationChanged(ChangeEvent<bool> evt) => ProgramManager.Instance?.SetVibrationEnabled(evt.newValue);
-        private void OnLanguageClicked() => UIManager.Instance?.SwitchLanguage();
+        private void OnVibrationChanged(ChangeEvent<bool> evt)
+        {
+            ProgramManager.Instance?.SetVibrationEnabled(evt.newValue);
+            if (evt.newValue) CoinFlyEffect.TriggerLightHaptic(25);
+        }
+
+        private void OnLanguageClicked()
+        {
+            SoundManager.Instance?.PlaySFX(SfxType.ButtonClick);
+            UIManager.Instance?.SwitchLanguage();
+        }
+
         private void OnRestartClicked() => _onRestartRequested?.Invoke();
         private void OnLobbyClicked() => _onLobbyRequested?.Invoke();
 
-        private void ShowResetConfirm()
-        {
-            _resetConfirmOverlay?.RemoveFromClassList(HideClass);
-        }
-
-        private void HideResetConfirm()
-        {
-            _resetConfirmOverlay?.AddToClassList(HideClass);
-        }
+        private void ShowResetConfirm() => _resetConfirmOverlay?.RemoveFromClassList(HideClass);
+        private void HideResetConfirm() => _resetConfirmOverlay?.AddToClassList(HideClass);
 
         private void OnConfirmResetData()
         {

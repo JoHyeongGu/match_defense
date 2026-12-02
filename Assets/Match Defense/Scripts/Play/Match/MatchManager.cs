@@ -335,35 +335,19 @@ namespace MatchDefense.Match
             StartCoroutine(DelayedHapticRoutine(delayTime));
         }
 
+        public List<UnplacedUnitBonusEntry> GetUnplacedChargedUnits()
+        {
+            return storeWidget != null
+                ? storeWidget.GetUnplacedUnitsSnapshot()
+                : new List<UnplacedUnitBonusEntry>();
+        }
+
         private IEnumerator DelayedHapticRoutine(float delayTime)
         {
             for (float elapsed = 0f; elapsed < delayTime; elapsed += Time.unscaledDeltaTime)
                 yield return null;
 
-            bool vibrationEnabled = ProgramManager.Instance == null || ProgramManager.Instance.IsVibrationEnabled;
-            if (!vibrationEnabled) yield break;
-
-#if UNITY_ANDROID && !UNITY_EDITOR
-            try
-            {
-                using (AndroidJavaClass unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
-                using (AndroidJavaObject currentActivity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity"))
-                using (AndroidJavaObject vibrator = currentActivity.Call<AndroidJavaObject>("getSystemService", "vibrator"))
-                {
-                    if (vibrator != null)
-                    {
-                        using (AndroidJavaClass vibrationEffect = new AndroidJavaClass("android.os.VibrationEffect"))
-                        {
-                            AndroidJavaObject effect = vibrationEffect.CallStatic<AndroidJavaObject>("createOneShot", 300L, 5);
-                            vibrator.Call("vibrate", effect);
-                        }
-                    }
-                }
-            }
-            catch { }
-#elif UNITY_IOS && !UNITY_EDITOR
-            Handheld.Vibrate();
-#endif
+            MatchDefense.UI.CoinFlyEffect.TriggerLightHaptic(22);
         }
         #endregion
 
@@ -453,7 +437,7 @@ namespace MatchDefense.Match
                         for (int i = 0; i < SpawnedUnits.Count; i++)
                         {
                             Unit existingUnit = SpawnedUnits[i];
-                            if (existingUnit != null && existingUnit.gameObject != previewInstance && existingUnit.GridPos == targetCell)
+                            if (existingUnit != null && existingUnit.IsAlive && existingUnit.gameObject != previewInstance && existingUnit.GridPos == targetCell)
                             {
                                 isOccupied = true;
                                 break;

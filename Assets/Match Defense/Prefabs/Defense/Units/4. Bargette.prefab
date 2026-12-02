@@ -147,6 +147,14 @@ MonoBehaviour:
   bodyRenderer: {fileID: 4263312385511140069}
   dieVatPosTex: {fileID: 0}
   dieVatNormTex: {fileID: 0}
+  attackSfxClips:
+  - {fileID: 8300000, guid: 31eb90e84208dd746bf593675e0aff18, type: 3}
+  - {fileID: 8300000, guid: 4c51c2e794fe0ce4aace15f0bdf89856, type: 3}
+  - {fileID: 8300000, guid: b57f532e9839c77429ae1904a3b4d974, type: 3}
+  attackSfxVolume: 0.6
+  dieSfxClips:
+  - {fileID: 8300000, guid: f867b58bc7561444090742b9be9ed0eb, type: 3}
+  dieSfxVolume: 0.6
 --- !u!136 &8026922934186555438
 CapsuleCollider:
   m_ObjectHideFlags: 0

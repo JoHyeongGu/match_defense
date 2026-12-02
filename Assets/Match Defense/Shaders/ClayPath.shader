@@ -24,11 +24,11 @@ Shader "Custom/ClayPath"
         LOD 300
         
         Blend SrcAlpha OneMinusSrcAlpha
-        
+        Cull Off
         ZWrite Off
         ZTest LEqual
         
-        Offset -1, -1 
+        Offset -2, -2
 
         Pass
         {
@@ -86,16 +86,22 @@ Shader "Custom/ClayPath"
                 float widthV = input.uv.y; 
                 float centeredV = (widthV - 0.5) * 2.0; 
 
-                float2 dV = float2(ddx(widthV), ddy(widthV));
+                float3 N = float3(0, 1, 0);
+
+                // View-angle invariant world-space gradient of widthV (cotangent frame)
                 float3 dPx = ddx(input.positionWS);
                 float3 dPy = ddy(input.positionWS);
+                float dVx = ddx(widthV);
+                float dVy = ddy(widthV);
 
-                float3 B = dPx * dV.x + dPy * dV.y; 
-                
+                float3 r1 = cross(dPy, N);
+                float3 r2 = cross(N, dPx);
+                float det = dot(dPx, r1);
+
+                float3 B = (r1 * dVx + r2 * dVy) * (det >= 0.0 ? 1.0 : -1.0);
+                B.y = 0.0;
                 float lenB = length(B);
-                B = (lenB > 0.001) ? (B / lenB) : float3(1, 0, 0);
-
-                float3 N = float3(0, 1, 0);
+                B = (lenB > 1e-5) ? (B / lenB) : float3(1, 0, 0);
 
                 float slope = -centeredV * _CarveDepth; 
                 float lipFactor = smoothstep(0.6, 1.0, abs(centeredV));
@@ -113,7 +119,6 @@ Shader "Custom/ClayPath"
                 inputData.positionWS = input.positionWS;
                 inputData.normalWS = finalNormalWS; 
                 inputData.viewDirectionWS = GetWorldSpaceNormalizeViewDir(input.positionWS);
-                
                 inputData.bakedGI = SampleSH(finalNormalWS);
 
                 #if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE) || defined(_MAIN_LIGHT_SHADOWS_SCREEN)

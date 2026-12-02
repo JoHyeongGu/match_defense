@@ -245,7 +245,6 @@
     -unity-slice-right: 10;
     -unity-slice-bottom: 10;
     border-radius: 26px;
-    filter: drop-shadow(0 4 6 rgba(0, 0, 0, 0.4));
     padding-left: 3%;
     padding-right: 4%;
 }
@@ -306,7 +305,6 @@
     font-size: 36px;
     color: rgb(255, 244, 224);
     text-shadow: 2px 2px 3px rgba(0, 0, 0, 0.5);
-    filter: drop-shadow(0 4 6 rgba(0, 0, 0, 0.4));
     transition-property: scale;
     transition-duration: 0.1s;
     padding-top: 0%;
@@ -360,7 +358,6 @@
     background-size: contain;
     background-repeat: no-repeat;
     background-position: bottom center;
-    filter: drop-shadow(0 6 10 rgba(0, 0, 0, 0.45));
 }
 
 .coming-soon-side-img--left {
@@ -384,7 +381,6 @@
     -unity-slice-top: 8;
     -unity-slice-right: 8;
     -unity-slice-bottom: 8;
-    filter: drop-shadow(0 6 12 rgba(0, 0, 0, 0.5));
 }
 
 .coming-soon-title {
@@ -427,5 +423,4 @@
     font-size: 38px;
     color: rgb(255, 255, 255);
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.55);
-    filter: drop-shadow(0 4 8 rgba(0, 0, 0, 0.5));
 }

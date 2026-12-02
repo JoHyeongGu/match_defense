@@ -45,7 +45,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 22a2b3c4d5e64789a0b1c2d3e4f50002, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MatchDefense.Defense.AssassinEnemy
-  maxHP: 5
+  maxHP: 4
   enemyId: purpurea
   nameLocalizationKey: enemy_assassin_name
   descLocalizationKey: enemy_assassin_desc
@@ -53,12 +53,22 @@ MonoBehaviour:
   leakDamage: 1
   animIndex: 0
   bodyRenderer: {fileID: 5378942628756033950}
+  attackSfxClips:
+  - {fileID: 8300000, guid: 7279c4c2f4e67354494e830cba9b1147, type: 3}
+  - {fileID: 8300000, guid: e9fadbe77c9a06546bb30241a2fec14d, type: 3}
+  - {fileID: 8300000, guid: 1b59c9bfe0184224db31db14967859d5, type: 3}
+  attackSfxVolume: 0.5
+  dieSfxClips:
+  - {fileID: 8300000, guid: ff82417a85cc831428e952282d03c937, type: 3}
+  - {fileID: 8300000, guid: 465633454bd6d754486cf5fa21ab26f8, type: 3}
+  - {fileID: 8300000, guid: 9c115e5c8c2422c4a8761736ef8dc7e3, type: 3}
+  dieSfxVolume: 0.6
   hpBarOffset: {x: 0, y: 2.4, z: 0}
   minWalkProgress: 0.22
   detectUnitRadius: 3.5
   minAmbushDelay: 0.8
   maxAmbushDelay: 2.4
-  hitDelay: 0.7
+  hitDelay: 1
   dashDuration: 0.16
   attackVatPosTex: {fileID: 2800000, guid: 89686d4753d0afc4eb710ed537fffab2, type: 2}
   attackVatNormTex: {fileID: 2800000, guid: fc3b5abcb29384442a298369cde2d9a6, type: 2}

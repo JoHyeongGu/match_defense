@@ -30,6 +30,12 @@ namespace MatchDefense.Defense
         [SerializeField] private Texture2D dieVatPosTex;
         [SerializeField] private Texture2D dieVatNormTex;
 
+        [Header("<color=yellow>Audio</color>")]
+        [SerializeField] private AudioClip[] attackSfxClips;
+        [SerializeField] [Range(0f, 1.5f)] private float attackSfxVolume = 1f;
+        [SerializeField] private AudioClip[] dieSfxClips;
+        [SerializeField] [Range(0f, 1.5f)] private float dieSfxVolume = 1f;
+
         public static event Action<Unit> OnUnitSelected;
         public static Unit CurrentlySelectedUnit { get; private set; }
 
@@ -40,6 +46,7 @@ namespace MatchDefense.Defense
         protected readonly List<Character> targets = new();
         protected float _timer;
         private bool isDead;
+        private Camera cachedMainCam;
 
         private int currentAnimSlot = 0;
         private MaterialPropertyBlock propBlock;
@@ -131,6 +138,8 @@ namespace MatchDefense.Defense
         {
             if (isDead) return;
             isDead = true;
+
+            PlayRandomClip(dieSfxClips, dieSfxVolume);
 
             if (CurrentlySelectedUnit == this)
             {
@@ -356,9 +365,11 @@ namespace MatchDefense.Defense
         private void HandleSelection()
         {
             if (Pointer.current == null || !Pointer.current.press.wasPressedThisFrame) return;
-            if (EventSystem.current?.IsPointerOverGameObject() == true || Camera.main == null) return;
+            if (EventSystem.current?.IsPointerOverGameObject() == true) return;
+            if (cachedMainCam == null) cachedMainCam = Camera.main;
+            if (cachedMainCam == null) return;
 
-            Ray ray = Camera.main.ScreenPointToRay(Pointer.current.position.ReadValue());
+            Ray ray = cachedMainCam.ScreenPointToRay(Pointer.current.position.ReadValue());
             bool isHit = Physics.Raycast(ray, out RaycastHit hit);
             bool isSelf = isHit && (hit.transform == transform || hit.transform.IsChildOf(transform));
 
@@ -394,9 +405,17 @@ namespace MatchDefense.Defense
             }, ignoreTimeScale: false);
         }
 
+        private static void PlayRandomClip(AudioClip[] clips, float volume)
+        {
+            if (clips == null || clips.Length == 0 || SoundManager.Instance == null) return;
+            AudioClip clip = clips[UnityEngine.Random.Range(0, clips.Length)];
+            if (clip != null) SoundManager.Instance.PlaySFX(clip, volume);
+        }
+
         private void ExecuteAttack()
         {
             PlayAttackVatAnimation();
+            PlayRandomClip(attackSfxClips, attackSfxVolume);
             if (attackCoroutine != null)
                 StopCoroutine(attackCoroutine);
             attackCoroutine = StartCoroutine(AttackRoutine());

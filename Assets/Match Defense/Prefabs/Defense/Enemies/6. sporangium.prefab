@@ -45,7 +45,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 11a2b3c4d5e64789a0b1c2d3e4f50001, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MatchDefense.Defense.SplitterEnemy
-  maxHP: 12
+  maxHP: 7
   enemyId: sporangium
   nameLocalizationKey: enemy_splitter_name
   descLocalizationKey: enemy_splitter_desc
@@ -53,6 +53,13 @@ MonoBehaviour:
   leakDamage: 2
   animIndex: 0
   bodyRenderer: {fileID: 464014221749767541}
+  attackSfxClips: []
+  attackSfxVolume: 1
+  dieSfxClips:
+  - {fileID: 8300000, guid: 6aed7a37da5b41c448c82fdba7c60463, type: 3}
+  - {fileID: 8300000, guid: d87a9a25a5e951d46baf5105cbc5757c, type: 3}
+  - {fileID: 8300000, guid: 383516f7bb300ff4f85a0e507a51374b, type: 3}
+  dieSfxVolume: 0.6
   hpBarOffset: {x: 0, y: 2.5, z: 0}
   splitSpawnPrefab: {fileID: 2320582986695531841, guid: 872a6262dc9c25b4eae1f1097801513a, type: 3}
   splitSpawnCount: 3

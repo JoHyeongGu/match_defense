@@ -108,7 +108,8 @@ namespace MatchDefense.Match
 
         private void OnDestroy()
         {
-            GameManager.Instance?.SetDoubleSpeed(false);
+            speedTier = 0;
+            GameManager.Instance?.SetSpeedTier(0);
         }
 
         #region [Match] Core & Tutorial Helpers
@@ -140,11 +141,12 @@ namespace MatchDefense.Match
         #region [Match] Play
         private Toggle playButton;
         private Toggle doubleBtn;
+        private Label doubleOnLabel;
         private Toggle autoToggle;
 
         private bool isWavePlaying;
         private bool isAutoWave;
-        private bool isDoubleSpeed;
+        private int speedTier;
         private Coroutine playUiCoroutine;
 
         private Func<bool> autoContinueCheck;
@@ -157,6 +159,7 @@ namespace MatchDefense.Match
 
             playButton = rootElement.Q<Toggle>("play-btn");
             doubleBtn = rootElement.Q<Toggle>("double-btn");
+            doubleOnLabel = rootElement.Q<Label>("double-on-txt");
             autoToggle = rootElement.Q<Toggle>("auto-toggle");
 
             playButton?.RegisterValueChangedCallback(OnPlayButtonToggled);
@@ -164,9 +167,10 @@ namespace MatchDefense.Match
             autoToggle?.RegisterValueChangedCallback(OnAutoToggleChanged);
 
             if (autoToggle != null) isAutoWave = autoToggle.value;
-            if (doubleBtn != null) isDoubleSpeed = doubleBtn.value;
+            speedTier = 0;
 
             SyncWaveButtonState();
+            UpdateSpeedButtonVisual();
             ApplyGameSpeed();
         }
 
@@ -195,13 +199,23 @@ namespace MatchDefense.Match
 
         private void OnDoubleButtonToggled(ChangeEvent<bool> evt)
         {
-            isDoubleSpeed = evt.newValue;
+            speedTier = (speedTier + 1) % 3;
+            UpdateSpeedButtonVisual();
             ApplyGameSpeed();
+        }
+
+        private void UpdateSpeedButtonVisual()
+        {
+            if (doubleBtn != null)
+                doubleBtn.SetValueWithoutNotify(speedTier > 0);
+
+            if (doubleOnLabel != null)
+                doubleOnLabel.text = speedTier == 2 ? "X4" : "X2";
         }
 
         private void OnAutoToggleChanged(ChangeEvent<bool> evt) => isAutoWave = evt.newValue;
 
-        private void ApplyGameSpeed() => GameManager.Instance?.SetDoubleSpeed(isWavePlaying && isDoubleSpeed);
+        private void ApplyGameSpeed() => GameManager.Instance?.SetSpeedTier(isWavePlaying ? speedTier : 0);
 
         private void SyncWaveButtonState()
         {
@@ -372,6 +386,14 @@ namespace MatchDefense.Match
         private bool lastPreviewValid;
         private Vector3 spawnPos;
 
+        [Header("<color=yellow>Mobile Drag UX</color>")]
+        [SerializeField] [Range(0f, 0.18f)] private float dragFingerOffsetScreenRatio = 0.05f;
+        [SerializeField] private float dragGhostSize = 116f;
+
+        private VisualElement dragGhostElement;
+        private Vector2Int lastHoveredCell = new Vector2Int(-999, -999);
+        private float currentDragRange = 2f;
+
         public void ResetStore() => storeWidget?.ResetAllSlots();
 
         public void AddSpawnedUnit(Unit unit)
@@ -389,13 +411,19 @@ namespace MatchDefense.Match
             currentDragUnitData = unitData;
             currentDragPrefab = unitData.unitPrefab;
             IsDraggingUnit = true;
+            lastHoveredCell = new Vector2Int(-999, -999);
+
+            // Crisp peel-off haptic + light pickup sound so player immediately feels unit lift off slot
+            MatchDefense.UI.CoinFlyEffect.TriggerLightHaptic(24);
+            SoundManager.Instance?.PlaySFX(SfxType.TabSwitch, pitch: 1.18f, volumeMultiplier: 0.75f);
+
+            Unit unitComp = currentDragPrefab.GetComponent<Unit>();
+            currentDragRange = unitComp != null ? unitComp.range : 2f;
 
             if (UnitBoard.Instance != null)
             {
                 UnitBoard.Instance.ToggleGridVisibility(true);
-                Unit unitComp = currentDragPrefab.GetComponent<Unit>();
-                float range = unitComp != null ? unitComp.range : 2f;
-                UnitBoard.Instance.SetHoverRange(range);
+                UnitBoard.Instance.SetHoverRange(currentDragRange);
             }
 
             previewInstance = Instantiate(currentDragPrefab);
@@ -404,18 +432,26 @@ namespace MatchDefense.Match
 
             CachePreviewVisuals();
             previewInstance.SetActive(false);
+
+            ShowDragGhost(unitData);
         }
 
         private void HandleDrag(Vector2 screenPos)
         {
             if (currentDragPrefab == null || mainCamera == null) return;
 
-            Ray ray = mainCamera.ScreenPointToRay(screenPos);
+            // Offset aim point above the user's thumb so the unit & attack range are never hidden under the finger
+            float offsetPx = Screen.height * dragFingerOffsetScreenRatio;
+            Vector2 aimScreenPos = new Vector2(screenPos.x, Mathf.Min(Screen.height - 2f, screenPos.y + offsetPx));
+
+            Ray ray = mainCamera.ScreenPointToRay(aimScreenPos);
             Vector3 targetPos = Vector3.zero;
             canSpawn = false;
+            bool isOverBoard = false;
 
             if (Physics.Raycast(ray, out RaycastHit hit, 100f, boardLayer))
             {
+                isOverBoard = true;
                 if (hit.collider != lastHitCollider)
                 {
                     lastHitCollider = hit.collider;
@@ -445,10 +481,17 @@ namespace MatchDefense.Match
                         }
 
                         canSpawn = !isOccupied;
+
+                        if (targetCell != lastHoveredCell)
+                        {
+                            lastHoveredCell = targetCell;
+                            MatchDefense.UI.CoinFlyEffect.TriggerLightHaptic(8);
+                        }
                     }
                     else
                     {
                         targetPos = hit.point;
+                        lastHoveredCell = new Vector2Int(-999, -999);
                     }
 
                     lastHitBoard.SetBorderColor(canSpawn ? spawnableColor : unspawnableColor);
@@ -461,17 +504,28 @@ namespace MatchDefense.Match
                     activeBoard.ClearHover();
                     activeBoard = null;
                 }
+                lastHoveredCell = new Vector2Int(-999, -999);
 
                 if (GroundPlane.Raycast(ray, out float enter))
                     targetPos = ray.GetPoint(enter);
             }
 
+            UpdateDragGhostPosition(aimScreenPos, showGhost: !isOverBoard);
+
             if (previewInstance != null)
             {
-                if (!previewInstance.activeSelf)
-                    previewInstance.SetActive(true);
-                previewInstance.transform.position = targetPos;
-                UpdatePreviewColor(canSpawn);
+                if (isOverBoard)
+                {
+                    if (!previewInstance.activeSelf)
+                        previewInstance.SetActive(true);
+                    previewInstance.transform.position = targetPos;
+                    UpdatePreviewColor(canSpawn);
+                }
+                else
+                {
+                    if (previewInstance.activeSelf)
+                        previewInstance.SetActive(false);
+                }
             }
         }
 
@@ -508,6 +562,8 @@ namespace MatchDefense.Match
                 OnUnitPlaced?.Invoke(unitComp);
             }
 
+            HideDragGhost();
+
             if (previewInstance != null) Destroy(previewInstance);
             previewInstance = null;
             previewRangeIndicator = null;
@@ -520,6 +576,81 @@ namespace MatchDefense.Match
             currentDragUnitData = null;
 
             return spawned;
+        }
+
+        private void ShowDragGhost(MatchUnitData unitData)
+        {
+            HideDragGhost();
+            if (storeWidget == null || storeWidget.panel == null || unitData == null) return;
+
+            VisualElement root = storeWidget.panel.visualTree;
+            if (root == null) return;
+
+            Sprite sp = unitData.thumbnailSprite != null
+                ? unitData.thumbnailSprite
+                : unitData.itemVisual.defaultSprite;
+
+            dragGhostElement = new VisualElement { name = "unit-drag-ghost", pickingMode = PickingMode.Ignore };
+            dragGhostElement.style.position = Position.Absolute;
+            dragGhostElement.style.width = dragGhostSize;
+            dragGhostElement.style.height = dragGhostSize;
+            dragGhostElement.style.borderTopLeftRadius = dragGhostElement.style.borderTopRightRadius =
+                dragGhostElement.style.borderBottomLeftRadius = dragGhostElement.style.borderBottomRightRadius = dragGhostSize * 0.5f;
+            dragGhostElement.style.backgroundColor = new Color(0.24f, 0.13f, 0.06f, 0.90f);
+            dragGhostElement.style.borderTopWidth = dragGhostElement.style.borderBottomWidth =
+                dragGhostElement.style.borderLeftWidth = dragGhostElement.style.borderRightWidth = 5f;
+            Color rim = new Color(1f, 0.84f, 0.34f, 0.96f);
+            dragGhostElement.style.borderTopColor = dragGhostElement.style.borderBottomColor =
+                dragGhostElement.style.borderLeftColor = dragGhostElement.style.borderRightColor = rim;
+            dragGhostElement.style.justifyContent = Justify.Center;
+            dragGhostElement.style.alignItems = Align.Center;
+            dragGhostElement.style.display = DisplayStyle.None;
+
+            if (sp != null)
+            {
+                VisualElement img = new VisualElement { pickingMode = PickingMode.Ignore };
+                img.style.width = Length.Percent(78f);
+                img.style.height = Length.Percent(78f);
+                img.style.backgroundImage = new StyleBackground(sp);
+                img.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
+                img.style.backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.NoRepeat);
+                img.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Center);
+                img.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Center);
+                dragGhostElement.Add(img);
+            }
+
+            root.Add(dragGhostElement);
+        }
+
+        private void UpdateDragGhostPosition(Vector2 aimScreenPos, bool showGhost)
+        {
+            if (dragGhostElement == null || dragGhostElement.panel == null) return;
+
+            if (!showGhost)
+            {
+                dragGhostElement.style.display = DisplayStyle.None;
+                return;
+            }
+
+            Vector2 panelPos = RuntimePanelUtils.ScreenToPanel(
+                dragGhostElement.panel,
+                new Vector2(aimScreenPos.x, Screen.height - aimScreenPos.y)
+            );
+            if (float.IsNaN(panelPos.x) || float.IsNaN(panelPos.y)) return;
+
+            dragGhostElement.style.display = DisplayStyle.Flex;
+            dragGhostElement.BringToFront();
+            dragGhostElement.style.left = panelPos.x - dragGhostSize * 0.5f;
+            dragGhostElement.style.top = panelPos.y - dragGhostSize * 0.5f;
+        }
+
+        private void HideDragGhost()
+        {
+            if (dragGhostElement != null)
+            {
+                dragGhostElement.RemoveFromHierarchy();
+                dragGhostElement = null;
+            }
         }
 
         private void CachePreviewVisuals()

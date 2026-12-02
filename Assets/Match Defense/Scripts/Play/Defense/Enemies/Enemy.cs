@@ -31,6 +31,12 @@ namespace MatchDefense.Defense
         [SerializeField] private int animIndex = 0;
         [SerializeField] protected Renderer bodyRenderer;
 
+        [Header("<color=yellow>Audio</color>")]
+        [SerializeField] protected AudioClip[] attackSfxClips;
+        [SerializeField] [Range(0f, 1.5f)] protected float attackSfxVolume = 1f;
+        [SerializeField] protected AudioClip[] dieSfxClips;
+        [SerializeField] [Range(0f, 1.5f)] protected float dieSfxVolume = 1f;
+
         [Header("<color=yellow>HP Bar</color>")]
         [SerializeField] private Vector3 hpBarOffset = new Vector3(0, 1.5f, 0);
 
@@ -68,6 +74,7 @@ namespace MatchDefense.Defense
         private float hpBarHeight = 13f;
         private float currentHpFillRatio = 1f;
         private bool isHpBarActive = false;
+        private Vector2 lastHpBarPos = new Vector2(-9999f, -9999f);
 
         private static readonly int CurrentAnimIndexId = Shader.PropertyToID("_CurrentAnimIndex");
         private static readonly int TransitionStartTimeId = Shader.PropertyToID("_TransitionStartTime");
@@ -145,6 +152,28 @@ namespace MatchDefense.Defense
         protected virtual void OnEnemyUpdate() { }
         protected virtual void OnEnemyDied() { }
         protected virtual void OnDieAnimationCompleted() { }
+
+        protected void PlayAttackSfx()
+        {
+            if (attackSfxClips == null || attackSfxClips.Length == 0 || SoundManager.Instance == null) return;
+            AudioClip clip = attackSfxClips[UnityEngine.Random.Range(0, attackSfxClips.Length)];
+            if (clip != null) SoundManager.Instance.PlaySFX(clip, attackSfxVolume);
+        }
+
+        protected void PlayDieSfx()
+        {
+            if (SoundManager.Instance == null) return;
+            if (dieSfxClips != null && dieSfxClips.Length > 0)
+            {
+                AudioClip clip = dieSfxClips[UnityEngine.Random.Range(0, dieSfxClips.Length)];
+                if (clip != null)
+                {
+                    SoundManager.Instance.PlaySFX(clip, dieSfxVolume);
+                    return;
+                }
+            }
+            SoundManager.Instance.PlaySFX(SfxType.EnemyDie);
+        }
         #endregion
 
         #region Visual & UI Toolkit HP Bar
@@ -203,8 +232,15 @@ namespace MatchDefense.Defense
             if (float.IsNaN(panelPos.x) || float.IsNaN(panelPos.y) || float.IsInfinity(panelPos.x) || float.IsInfinity(panelPos.y))
                 return;
 
-            hpBarRoot.style.left = panelPos.x - hpBarWidth * 0.5f;
-            hpBarRoot.style.top = panelPos.y - hpBarHeight * 0.5f;
+            float nextX = panelPos.x - hpBarWidth * 0.5f;
+            float nextY = panelPos.y - hpBarHeight * 0.5f;
+            if (Mathf.Abs(nextX - lastHpBarPos.x) < 0.6f && Mathf.Abs(nextY - lastHpBarPos.y) < 0.6f)
+                return;
+
+            lastHpBarPos.x = nextX;
+            lastHpBarPos.y = nextY;
+            hpBarRoot.style.left = nextX;
+            hpBarRoot.style.top = nextY;
         }
         #endregion
 
@@ -346,7 +382,7 @@ namespace MatchDefense.Defense
             isDead = true;
 
             MatchManager.Instance?.AddTurn(1);
-            SoundManager.Instance?.PlaySFX(SfxType.EnemyDie);
+            PlayDieSfx();
 
             pathTween?.Kill();
             pathTween = null;

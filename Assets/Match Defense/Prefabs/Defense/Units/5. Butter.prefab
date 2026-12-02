@@ -180,6 +180,14 @@ MonoBehaviour:
   bodyRenderer: {fileID: 5611339173758122721}
   dieVatPosTex: {fileID: 2800000, guid: e1f0bbb5409553a4480a172325aa8cbe, type: 2}
   dieVatNormTex: {fileID: 2800000, guid: bff86b49b5cb24f4193978387e0e58cb, type: 2}
+  attackSfxClips:
+  - {fileID: 8300000, guid: 9fdf096a2be42d644a0ba0bec02be7a3, type: 3}
+  - {fileID: 8300000, guid: ef474c2b18f66484ebe19aef3aef48cd, type: 3}
+  - {fileID: 8300000, guid: 8dd976d15553b77478d8f21a977db666, type: 3}
+  attackSfxVolume: 0.5
+  dieSfxClips:
+  - {fileID: 8300000, guid: 48423f048f4117244b58d207d8d43976, type: 3}
+  dieSfxVolume: 0.5
   atkSpeedBuff: 0.65
   atkDamageBuff: 1.35
   buffDuration: 5

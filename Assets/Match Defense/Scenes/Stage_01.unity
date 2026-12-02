@@ -56462,7 +56462,7 @@ GameObject:
   - component: {fileID: 748592190}
   - component: {fileID: 748592189}
   - component: {fileID: 748592192}
-  - component: {fileID: 748592193}
+  - component: {fileID: 748592194}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -56537,12 +56537,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 748592188}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -0.28, y: 23.87, z: 0.35}
+  m_LocalRotation: {x: 0.64278764, y: 0, z: 0, w: 0.7660445}
+  m_LocalPosition: {x: 0.3932, y: 23.730806, z: -12.272633}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1562707092}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
 --- !u!114 &748592192
 MonoBehaviour:
@@ -56588,7 +56588,7 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!114 &748592193
+--- !u!114 &748592194
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -56597,14 +56597,28 @@ MonoBehaviour:
   m_GameObject: {fileID: 748592188}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 22366c400816602469b924d361fd19fc, type: 3}
+  m_Script: {fileID: 11500000, guid: 16c56c42ecb44cc4e9dfab740debdb0b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MatchDefense.PlayFieldCameraFitter
+  m_EditorClassIdentifier: Assembly-CSharp::MatchDefense.CameraController
   targetBoard: {fileID: 1592286175}
+  distanceMultiplier: 0.739
   extraPadding: 0
-  topUiRatio: 0.09
-  bottomUiRatio: 0.6
-  horizontalMargin: 0.04
+  topUiRatio: 0.092
+  bottomUiRatio: 0.58
+  horizontalMargin: 0
+  orbitYawSensitivity: 160
+  orbitPitchSensitivity: 95
+  minPitch: 5
+  maxPitch: 80
+  minZoomRatio: 0.38
+  wheelZoomStep: 0.14
+  pinchZoomSensitivity: 1.6
+  panLimitX: {x: -6, y: 6}
+  panLimitZ: {x: -6, y: 6}
+  maxZoomOutPanLimit: 2.8
+  previewInEditMode: 1
+  panSensitivity: 1.15
+  smoothTime: 0.09
 --- !u!1 &774418330
 GameObject:
   m_ObjectHideFlags: 0
@@ -117567,6 +117581,8 @@ MonoBehaviour:
     m_Bits: 8
   spawnableColor: {r: 1, g: 0.91643375, b: 0.8066038, a: 1}
   unspawnableColor: {r: 1, g: 0, b: 0, a: 1}
+  dragFingerOffsetScreenRatio: 0.085
+  dragGhostSize: 116
 --- !u!4 &1558195155
 Transform:
   m_ObjectHideFlags: 0
@@ -117600,6 +117616,7 @@ MonoBehaviour:
   maxHP: 20
   maxWave: 6
   doubleSpeedScale: 2
+  quadSpeedScale: 4
   lobbySceneName: Lobby
   clearRewardCoins: 450
   coinsPerUnplacedUnit: 25
@@ -117627,62 +117644,7 @@ MonoBehaviour:
   pausePopupAsset: {fileID: 9197481963319205126, guid: 5a50f5bda31465347a076404a11e3c4c, type: 3}
   resultPopupAsset: {fileID: 9197481963319205126, guid: 7e1162247eccf084684cc2d3381b86ff, type: 3}
   victoryBannerSprite: {fileID: 0}
-  removeUnitIconSprite: {fileID: 0}
---- !u!1 &1562707091
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1562707092}
-  - component: {fileID: 1562707093}
-  m_Layer: 0
-  m_Name: Camera Pivot
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1562707092
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1562707091}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.54, y: 3.83, z: -9.33}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 1
-  m_Children:
-  - {fileID: 748592191}
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1562707093
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1562707091}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 16c56c42ecb44cc4e9dfab740debdb0b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MatchDefense.GameCamera
-  moveSpeed: 0.05
-  horizontalLimit: {x: -10, y: 10}
-  verticalLimit: {x: -10, y: 10}
-  rotSpeed: {x: 0.25, y: 0.25}
-  maxRot: 45
-  minRot: -80
-  wheelZoomStep: 0.2
-  minScale: 0.1
-  maxScale: 1
-  smoothTime: 0.1
+  removeUnitIconSprite: {fileID: 21300000, guid: 8e941376cc99b8745b7742bbcd051bf3, type: 3}
 --- !u!1 &1568380998
 GameObject:
   m_ObjectHideFlags: 0
@@ -173504,7 +173466,7 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 1562707092}
+  - {fileID: 748592191}
   - {fileID: 2061130601}
   - {fileID: 1592286173}
   - {fileID: 1990423915}

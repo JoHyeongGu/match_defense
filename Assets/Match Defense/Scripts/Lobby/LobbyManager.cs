@@ -735,6 +735,23 @@ namespace MatchDefense.Lobby
         private IEnumerator SkipAnimationRoutine(int mainIndex, int subIndex)
         {
             ShowSkipHint(false);
+
+            // Stop stage Animator so no remaining Animation Events can fire SFX during fade-out
+            if (_activeStageAnimator != null)
+                _activeStageAnimator.enabled = false;
+
+            // Stop any AudioSources attached to the stage cutscene hierarchy
+            if (_activeStageTransform != null)
+            {
+                AudioSource[] stageSources = _activeStageTransform.GetComponentsInChildren<AudioSource>(true);
+                for (int i = 0; i < stageSources.Length; i++)
+                {
+                    if (stageSources[i] != null) stageSources[i].Stop();
+                }
+            }
+
+            SoundManager.Instance?.StopAllSFX();
+
             SubStageConfig subCfg = ProgramManager.Instance?.GetSubStageConfig(mainIndex, subIndex);
             yield return LoadTargetStageSceneRoutine(subCfg);
         }

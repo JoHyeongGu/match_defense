@@ -87,9 +87,26 @@ namespace MatchDefense
 
         private void Start()
         {
+            ApplyMobilePerformanceSettings();
+            SyncAudioSettings();
+        }
+
+        private static void ApplyMobilePerformanceSettings()
+        {
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = 60;
-            SyncAudioSettings();
+
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
+            QualitySettings.antiAliasing = 0;
+            QualitySettings.pixelLightCount = 1;
+            QualitySettings.shadowResolution = ShadowResolution.Low;
+            QualitySettings.shadowCascades = 0;
+            QualitySettings.softParticles = false;
+
+            // Scale down 3D render buffer slightly on high-DPI mobile screens to eliminate GPU fillrate lag
+            if (Screen.width > 900 || Screen.height > 1600)
+                ScalableBufferManager.ResizeBuffers(0.75f, 0.75f);
+#endif
         }
 
         private void OnUIReload(PanelRenderer renderer, VisualElement root, int version)

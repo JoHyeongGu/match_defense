@@ -2619,7 +2619,7 @@ MonoBehaviour:
     questType: 5
     targetCount: 1
     rewardCoins: 600
-  gachaCostCoins: 500
+  gachaCostCoins: 300
   initialCoins: 0
   coinIconSprite: {fileID: 0}
 --- !u!1931382934 &547941671
@@ -8534,7 +8534,64 @@ MonoBehaviour:
   - sceneName: Stage_01
     bgmClip: {fileID: 8300000, guid: 06625515c9bb57b4995135729b781d58, type: 3}
     volume: 0.7
-  sfxTable: []
+  sfxTable:
+  - type: 5
+    clips:
+    - {fileID: 8300000, guid: 8f352597c0f7fac4899571457b3bba4a, type: 3}
+    volumeScale: 1
+  - type: 1
+    clips:
+    - {fileID: 8300000, guid: d02d0a943e1d66d489d31be62c72d897, type: 3}
+    volumeScale: 0.5
+  - type: 2
+    clips:
+    - {fileID: 8300000, guid: 4de919face704104dac8d1b05d632a83, type: 3}
+    - {fileID: 8300000, guid: f534e51f3999e174abb579f5eed9f52e, type: 3}
+    - {fileID: 8300000, guid: fa737ae5e2547bc4bb7b1cc11ed60fcd, type: 3}
+    - {fileID: 8300000, guid: 3b6ece171b63220489eae3ceeaee6448, type: 3}
+    - {fileID: 8300000, guid: 29860620bc3137a47ab1e99949d8bc72, type: 3}
+    - {fileID: 8300000, guid: df785348b86bcb34c91d470ad77b170e, type: 3}
+    - {fileID: 8300000, guid: 5fe4691dc88a6c54f8c709f78067ca37, type: 3}
+    - {fileID: 8300000, guid: 0fc31bd3ab86d4f45b851c839ab3c71e, type: 3}
+    - {fileID: 8300000, guid: 8752fac714bfa6545810fd94e7940168, type: 3}
+    - {fileID: 8300000, guid: 893d3aba7de4fd04c8cc4693cc2c23fd, type: 3}
+    volumeScale: 0.3
+  - type: 0
+    clips:
+    - {fileID: 8300000, guid: 43fc99c4e73123841b6c60b1d7fdaa4c, type: 3}
+    volumeScale: 0.4
+  - type: 3
+    clips:
+    - {fileID: 8300000, guid: 4d1e9f54300c27943850b05f3d5d59ea, type: 3}
+    volumeScale: 0.7
+  - type: 4
+    clips:
+    - {fileID: 8300000, guid: 2afafdede44de934283bfa0719f06aa6, type: 3}
+    volumeScale: 0.7
+  - type: 6
+    clips:
+    - {fileID: 8300000, guid: 4fd83b0953a5e2e4eb2f805391ac0ec5, type: 3}
+    volumeScale: 0.7
+  - type: 7
+    clips:
+    - {fileID: 8300000, guid: 58c4c7a7eae41c248b7c5296f0696cd0, type: 3}
+    volumeScale: 0.7
+  - type: 8
+    clips:
+    - {fileID: 8300000, guid: 498803ae5cd75bf4197044265d175adb, type: 3}
+    volumeScale: 0.7
+  - type: 9
+    clips:
+    - {fileID: 8300000, guid: 3f8fa0da2309ce14ebaa23072aa249a1, type: 3}
+    volumeScale: 0.7
+  - type: 10
+    clips:
+    - {fileID: 8300000, guid: 5cb66811121b8294a8c6d1ef369ac441, type: 3}
+    volumeScale: 0.7
+  - type: 11
+    clips:
+    - {fileID: 8300000, guid: 98263b98b489ad144b29bb38307ed19c, type: 3}
+    volumeScale: 0.7
   bgmSource: {fileID: 2131091964}
   initialSfxPoolSize: 8
   maxSfxPoolSize: 16

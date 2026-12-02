@@ -34,7 +34,6 @@
     overflow: hidden;
     justify-content: center;
     align-items: center;
-    filter: drop-shadow(0 2 2 rgba(0, 0, 0, 0.35));
     border-top-left-radius: 14px;
     border-top-right-radius: 14px;
     border-bottom-right-radius: 14px;
@@ -80,7 +79,6 @@
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
-    filter: drop-shadow(0 2 2 rgba(0, 0, 0, 0.35));
     background-image: url("project://database/Assets/Match%20Defense/Sprites/Play/clay-icons.png?fileID=668806775&guid=3f4563c25d00ce842a6b7b5334d90d98&type=3#heart-icon");
     -unity-background-image-tint-color: rgb(255, 69, 69);
 }
@@ -106,7 +104,6 @@
     -unity-slice-top: 7;
     -unity-slice-right: 7;
     -unity-slice-bottom: 7;
-    filter: drop-shadow(0 2 2 rgba(0, 0, 0, 0.35));
 }
 
 .wave-text {
@@ -142,7 +139,6 @@
     -unity-slice-bottom: 7;
     transition-property: scale;
     transition-duration: 0.1s;
-    filter: drop-shadow(0 2 2 rgba(0, 0, 0, 0.35));
 }
 
 .pause-btn:active {
@@ -314,7 +310,6 @@
 
 .match-item {
     background-position: center;
-    filter: drop-shadow(0 1 2 rgba(0, 0, 0, 0.561));
 }
 
 .unity-toggle__input {

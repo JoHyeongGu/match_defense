@@ -45,7 +45,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 69822aca37492924386a4f72b598d8b0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MatchDefense.Defense.Enemy
-  maxHP: 3
+  maxHP: 2
   enemyId: crasa
   nameLocalizationKey: enemy_runner_name
   descLocalizationKey: enemy_runner_desc
@@ -53,6 +53,13 @@ MonoBehaviour:
   leakDamage: 1
   animIndex: 0
   bodyRenderer: {fileID: 8144523453187242196}
+  attackSfxClips: []
+  attackSfxVolume: 1
+  dieSfxClips:
+  - {fileID: 8300000, guid: 67416de9e71e7db41995cf0b3eb94cb7, type: 3}
+  - {fileID: 8300000, guid: 64295f268f3aeed4d804f35e7b15ca81, type: 3}
+  - {fileID: 8300000, guid: aee12999932146f4881fa46d741ccf79, type: 3}
+  dieSfxVolume: 0.5
   hpBarOffset: {x: 0, y: 2.3, z: 0}
 --- !u!1 &2983467938983694444
 GameObject:

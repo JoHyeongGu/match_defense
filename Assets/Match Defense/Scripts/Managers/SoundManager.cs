@@ -72,8 +72,8 @@ namespace MatchDefense
             if (Instance == null)
             {
                 Instance = this;
-                if (transform.parent == null)
-                    DontDestroyOnLoad(gameObject);
+                transform.SetParent(null);
+                DontDestroyOnLoad(gameObject);
 
                 if (bgmSource == null)
                 {
@@ -113,6 +113,12 @@ namespace MatchDefense
             }
 
             PlayBgmForScene(SceneManager.GetActiveScene().name);
+        }
+
+        private void OnValidate()
+        {
+            if (Application.isPlaying)
+                BuildSfxLookup();
         }
 
         private void BuildSfxLookup()
@@ -271,11 +277,16 @@ namespace MatchDefense
 
         public void PlaySFX(SfxType type, float pitch = 1f, float volumeMultiplier = 1f)
         {
-            if (!sfxLookup.TryGetValue(type, out SfxEntry entry)) return;
+            if (!sfxLookup.TryGetValue(type, out SfxEntry entry))
+            {
+                BuildSfxLookup();
+                if (!sfxLookup.TryGetValue(type, out entry)) return;
+            }
             if (entry.clips == null || entry.clips.Length == 0) return;
 
             AudioClip clip = entry.clips[UnityEngine.Random.Range(0, entry.clips.Length)];
-            PlaySFX(clip, entry.volumeScale * volumeMultiplier, pitch);
+            float baseScale = entry.volumeScale > 0.001f ? entry.volumeScale : 1f;
+            PlaySFX(clip, baseScale * volumeMultiplier, pitch);
         }
 
         public void PlaySFX(AudioClip clip, float volume = 1f, float pitch = 1f)
@@ -287,6 +298,15 @@ namespace MatchDefense
             source.volume = volume * masterSfxVolume;
             source.pitch = pitch;
             source.Play();
+        }
+
+        public void StopAllSFX()
+        {
+            for (int i = 0; i < sfxPool.Count; i++)
+            {
+                if (sfxPool[i] != null && sfxPool[i].isPlaying)
+                    sfxPool[i].Stop();
+            }
         }
 
         public void PlayMatchComboSFX(int matchCount)

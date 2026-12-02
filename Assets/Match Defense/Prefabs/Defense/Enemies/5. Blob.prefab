@@ -45,7 +45,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33a2b3c4d5e64789a0b1c2d3e4f50003, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MatchDefense.Defense.SlimeTrailEnemy
-  maxHP: 6
+  maxHP: 5
   enemyId: blob
   nameLocalizationKey: enemy_slime_name
   descLocalizationKey: enemy_slime_desc
@@ -53,6 +53,13 @@ MonoBehaviour:
   leakDamage: 2
   animIndex: 0
   bodyRenderer: {fileID: 4588911194539199026}
+  attackSfxClips: []
+  attackSfxVolume: 1
+  dieSfxClips:
+  - {fileID: 8300000, guid: 28673773c63399645a1a461042a3d45f, type: 3}
+  - {fileID: 8300000, guid: 98b92b7165d0cbe4089ea225caf42ea8, type: 3}
+  - {fileID: 8300000, guid: 7d2107386dff961498b60cc02fb1f455, type: 3}
+  dieSfxVolume: 0.6
   hpBarOffset: {x: 0, y: 2.2, z: 0}
   dropDistance: 0.72
   zoneRadius: 1.1

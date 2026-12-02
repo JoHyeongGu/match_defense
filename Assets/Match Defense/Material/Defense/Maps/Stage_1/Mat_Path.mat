@@ -118,7 +118,7 @@ Material:
     - _BumpScale: 0.93
     - _CarveDarkness: 0.393
     - _CarveDepth: 0.73
-    - _CenterAO: 0.317
+    - _CenterAO: 0.065
     - _ClaySoftness: 0.3
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
@@ -129,7 +129,7 @@ Material:
     - _Displacement: 0.05
     - _DstBlend: 0
     - _DstBlendAlpha: 0
-    - _EdgeBlend: 0.146
+    - _EdgeBlend: 0.173
     - _EdgeHighlight: 0.199
     - _EdgeLip: 1.76
     - _EnvironmentReflections: 1

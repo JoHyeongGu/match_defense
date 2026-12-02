@@ -23,6 +23,7 @@ namespace MatchDefense
         [SerializeField] private int maxHP = 20;
         [SerializeField] private int maxWave = 40;
         [SerializeField] private float doubleSpeedScale = 2f;
+        [SerializeField] private float quadSpeedScale = 4f;
         [SerializeField] private string lobbySceneName = "Lobby";
 
         [Header("<color=yellow>Rewards</color>")]
@@ -54,7 +55,8 @@ namespace MatchDefense
         public bool IsWaveActive => isWaveActive;
         public bool IsPaused => isPaused;
         public bool IsTutorialPaused => isTutorialPaused;
-        public bool IsDoubleSpeed => isDoubleSpeed;
+        public int SpeedTier { get; private set; } = 0;
+        public bool IsDoubleSpeed => SpeedTier > 0;
         public bool IsGameOver => isGameOver;
         public bool IsStageCleared => isStageCleared;
         public bool IsEndlessMode => isEndlessMode;
@@ -476,9 +478,16 @@ namespace MatchDefense
 
         public void SetDoubleSpeed(bool enabled)
         {
-            if (isDoubleSpeed == enabled) return;
+            SetSpeedTier(enabled ? 1 : 0);
+        }
 
-            isDoubleSpeed = enabled;
+        public void SetSpeedTier(int tier)
+        {
+            int clamped = Mathf.Clamp(tier, 0, 2);
+            if (SpeedTier == clamped && isDoubleSpeed == (clamped > 0)) return;
+
+            SpeedTier = clamped;
+            isDoubleSpeed = clamped > 0;
             ApplyTimeScale();
             OnSpeedChanged?.Invoke(isDoubleSpeed);
         }
@@ -496,7 +505,10 @@ namespace MatchDefense
                 Time.timeScale = tutorialTimeScale;
                 return;
             }
-            Time.timeScale = isDoubleSpeed ? doubleSpeedScale : 1f;
+
+            if (SpeedTier == 2) Time.timeScale = quadSpeedScale;
+            else if (SpeedTier == 1) Time.timeScale = doubleSpeedScale;
+            else Time.timeScale = 1f;
         }
         #endregion
 

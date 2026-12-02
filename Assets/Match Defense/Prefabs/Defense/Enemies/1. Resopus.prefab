@@ -45,7 +45,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 69822aca37492924386a4f72b598d8b0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MatchDefense.Defense.Enemy
-  maxHP: 4
+  maxHP: 3
   enemyId: resopus
   nameLocalizationKey: enemy_normal_name
   descLocalizationKey: enemy_normal_desc
@@ -53,6 +53,13 @@ MonoBehaviour:
   leakDamage: 1
   animIndex: 0
   bodyRenderer: {fileID: 3197209784902642058}
+  attackSfxClips: []
+  attackSfxVolume: 1
+  dieSfxClips:
+  - {fileID: 8300000, guid: 2e74652d388874c44966123e68415472, type: 3}
+  - {fileID: 8300000, guid: 100613ab9dde2334fb5100778160a638, type: 3}
+  - {fileID: 8300000, guid: ad37fbf8f5e06f64798588171a41c914, type: 3}
+  dieSfxVolume: 0.7
   hpBarOffset: {x: 0, y: 2.3, z: 0}
 --- !u!1 &4307223941124618636
 GameObject:

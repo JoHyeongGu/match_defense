@@ -115,6 +115,7 @@ namespace MatchDefense.Defense
 
             isUntargetable = true;
             HideHPBar();
+            PlayAttackSfx();
 
             if (targetUnit != null && targetUnit.IsAlive)
             {

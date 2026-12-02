@@ -148,6 +148,14 @@ MonoBehaviour:
   bodyRenderer: {fileID: 8901713292782151869}
   dieVatPosTex: {fileID: 2800000, guid: be84b8c43621ff7458785acdbe7e82df, type: 2}
   dieVatNormTex: {fileID: 2800000, guid: 4ef83c7bd26cd9f4db60b737e07f5a04, type: 2}
+  attackSfxClips:
+  - {fileID: 8300000, guid: 1e59ce85cbf4a684f9b78edec6584d45, type: 3}
+  - {fileID: 8300000, guid: 5efd26ea82f43974a85d54208137ef87, type: 3}
+  - {fileID: 8300000, guid: 2b56dda589f861649a2a19856d8b1dbf, type: 3}
+  attackSfxVolume: 0.6
+  dieSfxClips:
+  - {fileID: 8300000, guid: 50cc1c347de80d04b8e17452f1b7d3d2, type: 3}
+  dieSfxVolume: 0.6
   bulletPrefab: {fileID: 5423714179461476444, guid: 87b47cadcc1a99c4482e1f6308175045, type: 3}
   bulletSpawnPoint: {fileID: 8162783430561298697}
 --- !u!136 &8026922934186555438

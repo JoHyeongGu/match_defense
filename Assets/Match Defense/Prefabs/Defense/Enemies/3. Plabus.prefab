@@ -45,7 +45,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 69822aca37492924386a4f72b598d8b0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MatchDefense.Defense.Enemy
-  maxHP: 18
+  maxHP: 15
   enemyId: plabus
   nameLocalizationKey: enemy_tanker_name
   descLocalizationKey: enemy_tanker_desc
@@ -53,6 +53,13 @@ MonoBehaviour:
   leakDamage: 2
   animIndex: 0
   bodyRenderer: {fileID: 5124862081888246012}
+  attackSfxClips: []
+  attackSfxVolume: 1
+  dieSfxClips:
+  - {fileID: 8300000, guid: 9f4a48b77a4240c40bb16e6a89034a5c, type: 3}
+  - {fileID: 8300000, guid: 9b9b42bbc94a45b488fbd3fe08ef72ef, type: 3}
+  - {fileID: 8300000, guid: 0cd461c9e7fc7324ca9734b89e8a20e3, type: 3}
+  dieSfxVolume: 0.7
   hpBarOffset: {x: 0, y: 2.6, z: 0}
 --- !u!1 &6282101320449124054
 GameObject:

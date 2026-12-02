@@ -136,7 +136,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0bf08c32071c721419916eba4fd2ef80, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MatchDefense.Defense.Units.Baguette
-  damage: 9
+  damage: 8
   cooldown: 3.5
   range: 2
   targetType: 0

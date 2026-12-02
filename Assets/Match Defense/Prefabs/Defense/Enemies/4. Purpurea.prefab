@@ -45,18 +45,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 22a2b3c4d5e64789a0b1c2d3e4f50002, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MatchDefense.Defense.AssassinEnemy
-  maxHP: 9
-  enemyId: enemy_assassin
+  maxHP: 5
+  enemyId: purpurea
   nameLocalizationKey: enemy_assassin_name
   descLocalizationKey: enemy_assassin_desc
-  speed: 2.1
+  speed: 2.3
   leakDamage: 1
   animIndex: 0
-  bodyRenderer: {fileID: 0}
+  bodyRenderer: {fileID: 5378942628756033950}
   hpBarOffset: {x: 0, y: 2.4, z: 0}
-  triggerProgress: 0.22
-  warningDuration: 0.4
-  lungeDuration: 0.35
+  minWalkProgress: 0.22
+  detectUnitRadius: 3.5
+  minAmbushDelay: 0.8
+  maxAmbushDelay: 2.4
+  hitDelay: 0.7
+  dashDuration: 0.16
+  attackVatPosTex: {fileID: 2800000, guid: 89686d4753d0afc4eb710ed537fffab2, type: 2}
+  attackVatNormTex: {fileID: 2800000, guid: fc3b5abcb29384442a298369cde2d9a6, type: 2}
 --- !u!1 &8098498787925427727
 GameObject:
   m_ObjectHideFlags: 0

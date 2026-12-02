@@ -62,7 +62,7 @@
     margin: 0;
     padding: 0;
     white-space: normal;
-    -unity-font-definition: resource("Paperlogy/Paperlogy-7Bold");
+    -unity-font-definition: resource("Paperlogy/Paperlogy-6SemiBold");
     -unity-font-style: normal;
     -unity-text-align: middle-center;
     font-size: 46px;

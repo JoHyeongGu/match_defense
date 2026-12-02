@@ -78,6 +78,9 @@ namespace MatchDefense.Tutorial
         public string introTutorialId = "stage_2_new_enemy";
         public string targetEnemyId = "enemy_runner";
         public string messageLocalizationKey = "tut_s2_enemy_runner";
+        [Tooltip("Enemy thumbnail sprite shown on the left side of the top intro toast")]
+        public Sprite enemyThumbnailSprite;
+        public float toastDisplaySeconds = 4.0f;
         public Vector2 spotlightSize = new Vector2(260f, 260f);
     }
 
@@ -132,6 +135,17 @@ namespace MatchDefense.Tutorial
         private bool _isRegisteredToPanel;
         private bool _hasAttemptedAutoStart;
         private Tween _spotlightPulseTween;
+        private VisualElement _enemyToastRoot;
+        private VisualElement _enemyToastThumb;
+        private Label _enemyToastBadge;
+        private Label _enemyToastMessage;
+        private Sequence _enemyToastSeq;
+        private readonly Queue<EnemyIntroTrigger> _pendingEnemyToasts = new Queue<EnemyIntroTrigger>();
+        private bool _isEnemyToastShowing;
+        private bool _isDraggingEnemyToast;
+        private int _enemyToastPointerId = -1;
+        private float _enemyToastDragStartX;
+        private float _enemyToastDragCurrentX;
 
         private void Awake()
         {
@@ -166,6 +180,9 @@ namespace MatchDefense.Tutorial
             UnsubscribeGameplayEvents();
             UnhookCurrentTarget();
             StopSpotlightPulse();
+            _enemyToastSeq?.Kill();
+            _pendingEnemyToasts.Clear();
+            _isEnemyToastShowing = false;
 
             GameManager.Instance?.SetTutorialTimeScale(1f);
 
@@ -801,18 +818,269 @@ namespace MatchDefense.Tutorial
 
         private void ShowEnemyIntro(Enemy enemy, EnemyIntroTrigger intro)
         {
-            _isEnemyIntroPopupActive = true;
-            _activeEnemyIntro = intro;
-            _trackedEnemy = enemy;
+            if (intro == null) return;
 
-            GameManager.Instance?.SetTutorialPause(true);
-            SetOverlayVisible(true);
-            ApplyDialogPosition(TutorialDialogPosition.Bottom);
+            ProgramManager.Instance?.CompleteTutorial(intro.introTutorialId);
 
-            if (_tapHintLabel != null) _tapHintLabel.style.display = DisplayStyle.Flex;
-            RefreshLocalizedText();
-            Vector2 sz = intro.spotlightSize.sqrMagnitude > 1f ? intro.spotlightSize : new Vector2(260f, 260f);
-            UpdateWorldSpotlight(enemy.transform.position, sz);
+            if (_isEnemyToastShowing)
+            {
+                _pendingEnemyToasts.Enqueue(intro);
+                return;
+            }
+
+            DisplayEnemyIntroToast(intro);
+        }
+
+        private void EnsureEnemyIntroToastMounted()
+        {
+            if (_root == null) return;
+            if (_enemyToastRoot != null && _enemyToastRoot.panel != null) return;
+
+            _enemyToastRoot = new VisualElement { name = "enemy-intro-toast", pickingMode = PickingMode.Position };
+            _enemyToastRoot.style.position = Position.Absolute;
+            _enemyToastRoot.style.top = StyleKeyword.Auto;
+            _enemyToastRoot.style.bottom = Length.Percent(61.5f);
+            _enemyToastRoot.style.left = Length.Percent(4f);
+            _enemyToastRoot.style.right = Length.Percent(4f);
+            _enemyToastRoot.RegisterCallback<PointerDownEvent>(OnEnemyToastPointerDown);
+            _enemyToastRoot.RegisterCallback<PointerMoveEvent>(OnEnemyToastPointerMove);
+            _enemyToastRoot.RegisterCallback<PointerUpEvent>(OnEnemyToastPointerUp);
+            _enemyToastRoot.RegisterCallback<PointerCancelEvent>(OnEnemyToastPointerCancel);
+            _enemyToastRoot.style.flexDirection = FlexDirection.Row;
+            _enemyToastRoot.style.alignItems = Align.Center;
+            _enemyToastRoot.style.paddingTop = _enemyToastRoot.style.paddingBottom = 16f;
+            _enemyToastRoot.style.paddingLeft = _enemyToastRoot.style.paddingRight = 20f;
+            _enemyToastRoot.style.borderTopLeftRadius = _enemyToastRoot.style.borderTopRightRadius =
+                _enemyToastRoot.style.borderBottomLeftRadius = _enemyToastRoot.style.borderBottomRightRadius = 28f;
+            _enemyToastRoot.style.backgroundColor = new Color(0.24f, 0.13f, 0.07f, 0.94f);
+            _enemyToastRoot.style.borderTopWidth = _enemyToastRoot.style.borderBottomWidth =
+                _enemyToastRoot.style.borderLeftWidth = _enemyToastRoot.style.borderRightWidth = 4f;
+            Color borderCol = new Color(1f, 0.80f, 0.32f, 0.95f);
+            _enemyToastRoot.style.borderTopColor = _enemyToastRoot.style.borderBottomColor =
+                _enemyToastRoot.style.borderLeftColor = _enemyToastRoot.style.borderRightColor = borderCol;
+            _enemyToastRoot.style.display = DisplayStyle.None;
+
+            _enemyToastThumb = new VisualElement { pickingMode = PickingMode.Ignore };
+            _enemyToastThumb.style.width = 112f;
+            _enemyToastThumb.style.height = 112f;
+            _enemyToastThumb.style.flexShrink = 0;
+            _enemyToastThumb.style.marginRight = 18f;
+            _enemyToastThumb.style.borderTopLeftRadius = _enemyToastThumb.style.borderTopRightRadius =
+                _enemyToastThumb.style.borderBottomLeftRadius = _enemyToastThumb.style.borderBottomRightRadius = 20f;
+            _enemyToastThumb.style.backgroundColor = new Color(0.14f, 0.07f, 0.04f, 0.92f);
+            _enemyToastThumb.style.borderTopWidth = _enemyToastThumb.style.borderBottomWidth =
+                _enemyToastThumb.style.borderLeftWidth = _enemyToastThumb.style.borderRightWidth = 3f;
+            Color thumbBorder = new Color(0.86f, 0.58f, 0.30f, 0.9f);
+            _enemyToastThumb.style.borderTopColor = _enemyToastThumb.style.borderBottomColor =
+                _enemyToastThumb.style.borderLeftColor = _enemyToastThumb.style.borderRightColor = thumbBorder;
+            _enemyToastThumb.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
+            _enemyToastThumb.style.backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.NoRepeat);
+            _enemyToastThumb.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Center);
+            _enemyToastThumb.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Center);
+            _enemyToastRoot.Add(_enemyToastThumb);
+
+            VisualElement textCol = new VisualElement { pickingMode = PickingMode.Ignore };
+            textCol.style.flexGrow = 1;
+            textCol.style.flexShrink = 1;
+            textCol.style.flexDirection = FlexDirection.Column;
+            textCol.style.justifyContent = Justify.Center;
+
+            Font titleFont = Resources.Load<Font>("Hakgyoansim Dunggeunmiso TTF B");
+            Font bodyFont = Resources.Load<Font>("Paperlogy/Paperlogy-6SemiBold");
+
+            _enemyToastBadge = new Label("NEW ENEMY!") { pickingMode = PickingMode.Ignore };
+            _enemyToastBadge.style.fontSize = 26f;
+            _enemyToastBadge.style.color = new Color(1f, 0.84f, 0.30f, 1f);
+            _enemyToastBadge.style.marginBottom = 4f;
+            _enemyToastBadge.style.paddingTop = _enemyToastBadge.style.paddingBottom = 0f;
+            _enemyToastBadge.style.paddingLeft = _enemyToastBadge.style.paddingRight = 0f;
+            if (titleFont != null) _enemyToastBadge.style.unityFont = titleFont;
+            textCol.Add(_enemyToastBadge);
+
+            _enemyToastMessage = new Label("") { pickingMode = PickingMode.Ignore };
+            _enemyToastMessage.style.whiteSpace = WhiteSpace.Normal;
+            _enemyToastMessage.style.fontSize = 30f;
+            _enemyToastMessage.style.color = new Color(1f, 0.96f, 0.90f, 1f);
+            _enemyToastMessage.style.paddingTop = _enemyToastMessage.style.paddingBottom = 0f;
+            _enemyToastMessage.style.paddingLeft = _enemyToastMessage.style.paddingRight = 0f;
+            if (bodyFont != null) _enemyToastMessage.style.unityFont = bodyFont;
+            else if (titleFont != null) _enemyToastMessage.style.unityFont = titleFont;
+            textCol.Add(_enemyToastMessage);
+
+            _enemyToastRoot.Add(textCol);
+            _root.Add(_enemyToastRoot);
+        }
+
+        private void DisplayEnemyIntroToast(EnemyIntroTrigger intro)
+        {
+            EnsureEnemyIntroToastMounted();
+            if (_enemyToastRoot == null || _enemyToastRoot.panel == null) return;
+
+            _isEnemyToastShowing = true;
+            _enemyToastSeq?.Kill();
+
+            if (_enemyToastThumb != null)
+            {
+                if (intro.enemyThumbnailSprite != null)
+                {
+                    _enemyToastThumb.style.backgroundImage = new StyleBackground(intro.enemyThumbnailSprite);
+                    _enemyToastThumb.style.display = DisplayStyle.Flex;
+                }
+                else
+                {
+                    _enemyToastThumb.style.display = DisplayStyle.None;
+                }
+            }
+
+            if (_enemyToastBadge != null)
+                _enemyToastBadge.text = GetTextOrFallback("enemy_intro_toast_badge", "NEW ENEMY!");
+
+            if (_enemyToastMessage != null)
+                _enemyToastMessage.text = GetTextOrFallback(intro.messageLocalizationKey, intro.messageLocalizationKey);
+
+            _isDraggingEnemyToast = false;
+            _enemyToastPointerId = -1;
+            _enemyToastDragCurrentX = 0f;
+
+            _enemyToastRoot.style.display = DisplayStyle.Flex;
+            _enemyToastRoot.BringToFront();
+            _enemyToastRoot.style.opacity = 0f;
+            _enemyToastRoot.style.translate = new Translate(0f, 95f);
+
+            float holdSec = intro.toastDisplaySeconds > 0.5f ? intro.toastDisplaySeconds : 4.5f;
+
+            _enemyToastSeq = DOTween.Sequence().SetUpdate(true);
+            _enemyToastSeq.Append(DOVirtual.Float(95f, 0f, 0.32f, y =>
+            {
+                if (_enemyToastRoot != null && _enemyToastRoot.panel != null && !_isDraggingEnemyToast)
+                    _enemyToastRoot.style.translate = new Translate(0f, y);
+            }).SetEase(Ease.OutBack));
+            _enemyToastSeq.Join(DOVirtual.Float(0f, 1f, 0.22f, a =>
+            {
+                if (_enemyToastRoot != null && _enemyToastRoot.panel != null && !_isDraggingEnemyToast)
+                    _enemyToastRoot.style.opacity = a;
+            }));
+            _enemyToastSeq.AppendInterval(holdSec);
+            _enemyToastSeq.Append(DOVirtual.Float(0f, 95f, 0.26f, y =>
+            {
+                if (_enemyToastRoot != null && _enemyToastRoot.panel != null)
+                    _enemyToastRoot.style.translate = new Translate(0f, y);
+            }).SetEase(Ease.InBack));
+            _enemyToastSeq.Join(DOVirtual.Float(1f, 0f, 0.22f, a =>
+            {
+                if (_enemyToastRoot != null && _enemyToastRoot.panel != null)
+                    _enemyToastRoot.style.opacity = a;
+            }));
+            _enemyToastSeq.OnComplete(FinishEnemyIntroToast);
+        }
+
+        private void FinishEnemyIntroToast()
+        {
+            if (_enemyToastRoot != null && _enemyToastRoot.panel != null)
+                _enemyToastRoot.style.display = DisplayStyle.None;
+
+            _isDraggingEnemyToast = false;
+            _enemyToastPointerId = -1;
+            _isEnemyToastShowing = false;
+
+            if (_pendingEnemyToasts.Count > 0)
+                DisplayEnemyIntroToast(_pendingEnemyToasts.Dequeue());
+        }
+
+        private void OnEnemyToastPointerDown(PointerDownEvent evt)
+        {
+            if (!_isEnemyToastShowing || evt.button != 0 || _enemyToastRoot == null) return;
+            _enemyToastSeq?.Kill();
+            _isDraggingEnemyToast = true;
+            _enemyToastPointerId = evt.pointerId;
+            _enemyToastDragStartX = evt.position.x;
+            _enemyToastDragCurrentX = 0f;
+            _enemyToastRoot.CapturePointer(evt.pointerId);
+            evt.StopPropagation();
+        }
+
+        private void OnEnemyToastPointerMove(PointerMoveEvent evt)
+        {
+            if (!_isDraggingEnemyToast || evt.pointerId != _enemyToastPointerId || _enemyToastRoot == null) return;
+            float dx = Mathf.Max(0f, evt.position.x - _enemyToastDragStartX);
+            _enemyToastDragCurrentX = dx;
+            _enemyToastRoot.style.translate = new Translate(dx, 0f);
+            _enemyToastRoot.style.opacity = Mathf.Clamp01(1f - dx / 360f);
+            evt.StopPropagation();
+        }
+
+        private void OnEnemyToastPointerUp(PointerUpEvent evt)
+        {
+            if (!_isDraggingEnemyToast || evt.pointerId != _enemyToastPointerId) return;
+            EndEnemyToastSwipe(evt.pointerId);
+            evt.StopPropagation();
+        }
+
+        private void OnEnemyToastPointerCancel(PointerCancelEvent evt)
+        {
+            if (!_isDraggingEnemyToast || evt.pointerId != _enemyToastPointerId) return;
+            EndEnemyToastSwipe(evt.pointerId);
+        }
+
+        private void EndEnemyToastSwipe(int pointerId)
+        {
+            _isDraggingEnemyToast = false;
+            _enemyToastPointerId = -1;
+            if (_enemyToastRoot != null && _enemyToastRoot.HasPointerCapture(pointerId))
+                _enemyToastRoot.ReleasePointer(pointerId);
+
+            if (_enemyToastRoot == null || _enemyToastRoot.panel == null)
+            {
+                FinishEnemyIntroToast();
+                return;
+            }
+
+            float startX = _enemyToastDragCurrentX;
+            if (startX >= 110f)
+            {
+                // Swipe right dismiss!
+                _enemyToastSeq?.Kill();
+                _enemyToastSeq = DOTween.Sequence().SetUpdate(true);
+                _enemyToastSeq.Append(DOVirtual.Float(startX, 640f, 0.20f, x =>
+                {
+                    if (_enemyToastRoot != null && _enemyToastRoot.panel != null)
+                        _enemyToastRoot.style.translate = new Translate(x, 0f);
+                }).SetEase(Ease.InCubic));
+                _enemyToastSeq.Join(DOVirtual.Float(_enemyToastRoot.resolvedStyle.opacity, 0f, 0.18f, a =>
+                {
+                    if (_enemyToastRoot != null && _enemyToastRoot.panel != null)
+                        _enemyToastRoot.style.opacity = a;
+                }));
+                _enemyToastSeq.OnComplete(FinishEnemyIntroToast);
+            }
+            else
+            {
+                // Spring back and auto-dismiss after 2.5s
+                _enemyToastSeq?.Kill();
+                _enemyToastSeq = DOTween.Sequence().SetUpdate(true);
+                _enemyToastSeq.Append(DOVirtual.Float(startX, 0f, 0.20f, x =>
+                {
+                    if (_enemyToastRoot != null && _enemyToastRoot.panel != null)
+                        _enemyToastRoot.style.translate = new Translate(x, 0f);
+                }).SetEase(Ease.OutBack));
+                _enemyToastSeq.Join(DOVirtual.Float(_enemyToastRoot.resolvedStyle.opacity, 1f, 0.16f, a =>
+                {
+                    if (_enemyToastRoot != null && _enemyToastRoot.panel != null)
+                        _enemyToastRoot.style.opacity = a;
+                }));
+                _enemyToastSeq.AppendInterval(2.5f);
+                _enemyToastSeq.Append(DOVirtual.Float(0f, 95f, 0.24f, y =>
+                {
+                    if (_enemyToastRoot != null && _enemyToastRoot.panel != null)
+                        _enemyToastRoot.style.translate = new Translate(0f, y);
+                }).SetEase(Ease.InBack));
+                _enemyToastSeq.Join(DOVirtual.Float(1f, 0f, 0.20f, a =>
+                {
+                    if (_enemyToastRoot != null && _enemyToastRoot.panel != null)
+                        _enemyToastRoot.style.opacity = a;
+                }));
+                _enemyToastSeq.OnComplete(FinishEnemyIntroToast);
+            }
         }
 
         private void CloseEnemyIntro()

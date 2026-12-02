@@ -48,6 +48,12 @@ namespace MatchDefense.Defense
         [Header("<color=yellow>Wave Rules</color>")]
         [SerializeField] private WaveEnemyRule[] waveRules;
 
+        [Header("<color=yellow>Exhibition Showcase Mode</color>")]
+        [SerializeField] private WaveEnemyRule[] showcaseWaveRules;
+        [Tooltip("Drop all enemy prefabs here in debut order (Normal, Runner, Tanker, Splitter, Assassin, Slime, Boss) for auto showcase waves")]
+        [SerializeField] private GameObject[] showcaseAllEnemyPrefabs;
+        [SerializeField] private int debutTasteCount = 3;
+
         [Header("<color=yellow>Endless Scaling</color>")]
         [SerializeField] private float endlessHpGrowthPerWave = 0.08f;
         [SerializeField] private float endlessSpeedGrowthPerWave = 0.015f;
@@ -94,18 +100,127 @@ namespace MatchDefense.Defense
 
         public Enemy SpawnEnemy() => SpawnEnemyForWave(1, 40);
 
+        private int trackedWaveNumber = -1;
+        private int waveSpawnCursor = 0;
+        private int waveTotalPlanned = 0;
+        private GameObject waveDebutPrefab;
+        private int waveDebutRemaining;
+        private readonly HashSet<GameObject> debutedPrefabs = new HashSet<GameObject>();
+
+        public void BeginWaveSpawning(int wave, int totalEnemiesInWave)
+        {
+            trackedWaveNumber = wave;
+            waveSpawnCursor = 0;
+            waveTotalPlanned = Mathf.Max(1, totalEnemiesInWave);
+            waveDebutPrefab = null;
+            waveDebutRemaining = 0;
+
+            if (GameManager.Instance != null && GameManager.Instance.IsPostTutorialShowcaseMode
+                && showcaseAllEnemyPrefabs != null && showcaseAllEnemyPrefabs.Length > 1
+                && wave <= GameManager.Instance.MaxWave)
+            {
+                List<GameObject> valid = GetValidShowcasePrefabs();
+                if (valid.Count > 1)
+                {
+                    int nonBossCount = valid.Count - 1;
+                    bool isFinalBossWave = (wave == GameManager.Instance.MaxWave);
+
+                    if (isFinalBossWave)
+                    {
+                        waveDebutPrefab = valid[valid.Count - 1];
+                        waveDebutRemaining = 1;
+                    }
+                    else if (wave > 1 && wave % 2 == 1)
+                    {
+                        int debutIdx = Mathf.Clamp((wave - 1) / 2, 1, nonBossCount - 1);
+                        GameObject candidate = valid[debutIdx];
+                        if (!debutedPrefabs.Contains(candidate))
+                        {
+                            debutedPrefabs.Add(candidate);
+                            waveDebutPrefab = candidate;
+                            waveDebutRemaining = Mathf.Clamp(debutTasteCount, 1, Mathf.Max(1, totalEnemiesInWave / 2));
+                        }
+                    }
+                }
+            }
+            else if (GameManager.Instance != null && wave > GameManager.Instance.MaxWave)
+            {
+                // Endless mode: spawn a Boss every 5 endless waves
+                List<GameObject> valid = GetValidShowcasePrefabs();
+                int extraWaves = wave - GameManager.Instance.MaxWave;
+                if (valid.Count > 1 && extraWaves % 5 == 0)
+                {
+                    waveDebutPrefab = valid[valid.Count - 1];
+                    waveDebutRemaining = Mathf.Clamp(1 + extraWaves / 10, 1, 3);
+                }
+            }
+        }
+
+        private List<GameObject> GetValidShowcasePrefabs()
+        {
+            List<GameObject> valid = new List<GameObject>();
+            if (showcaseAllEnemyPrefabs == null) return valid;
+            for (int i = 0; i < showcaseAllEnemyPrefabs.Length; i++)
+            {
+                if (showcaseAllEnemyPrefabs[i] != null) valid.Add(showcaseAllEnemyPrefabs[i]);
+            }
+            return valid;
+        }
+
+        private GameObject GetFirstBasicEnemyPrefab()
+        {
+            if (defaultEnemyPool != null)
+            {
+                for (int i = 0; i < defaultEnemyPool.Length; i++)
+                {
+                    if (defaultEnemyPool[i] != null && defaultEnemyPool[i].enemyPrefab != null)
+                        return defaultEnemyPool[i].enemyPrefab;
+                }
+            }
+            if (fallbackEnemyPrefab != null) return fallbackEnemyPrefab;
+            if (showcaseAllEnemyPrefabs != null && showcaseAllEnemyPrefabs.Length > 0 && showcaseAllEnemyPrefabs[0] != null)
+                return showcaseAllEnemyPrefabs[0];
+            return null;
+        }
+
         public Enemy SpawnEnemyForWave(int wave, int targetClearWave = 40)
         {
             if (PathWaypoints == null || PathWaypoints.Length == 0) InitPath();
             if (PathWaypoints == null || PathWaypoints.Length == 0) return null;
+
+            waveSpawnCursor++;
+
+            if (GameManager.Instance != null && GameManager.Instance.IsFirstStageTutorialRun)
+            {
+                GameObject basicPrefab = GetFirstBasicEnemyPrefab();
+                if (basicPrefab == null) return null;
+                float tutHpMult = 1f + (wave - 1) * 0.08f;
+                return SpawnSpecificEnemy(basicPrefab, tutHpMult, 1f);
+            }
 
             WaveEnemyRule activeRule = FindRuleForWave(wave);
             EnemySpawnWeight[] pool = (activeRule != null && activeRule.enemyPool != null && activeRule.enemyPool.Length > 0)
                 ? activeRule.enemyPool
                 : defaultEnemyPool;
 
-            GameObject prefab = PickPrefabFromPool(pool);
-            if (prefab == null) prefab = fallbackEnemyPrefab;
+            GameObject prefab = null;
+
+            // Space out the 3 taste-debut enemies naturally across the wave instead of clumping
+            if (waveDebutPrefab != null && waveDebutRemaining > 0 && trackedWaveNumber == wave)
+            {
+                int stride = Mathf.Max(2, waveTotalPlanned / Mathf.Max(1, waveDebutRemaining + 1));
+                int remainingSlots = Mathf.Max(0, waveTotalPlanned - waveSpawnCursor);
+                if (waveSpawnCursor % stride == 0 || remainingSlots < waveDebutRemaining)
+                {
+                    prefab = waveDebutPrefab;
+                    waveDebutRemaining--;
+                }
+            }
+
+            if (prefab == null)
+                prefab = PickPrefabFromPool(pool);
+            if (prefab == null)
+                prefab = fallbackEnemyPrefab;
             if (prefab == null) return null;
 
             float hpMult = activeRule != null ? activeRule.hpMultiplier : 1f;
@@ -114,8 +229,10 @@ namespace MatchDefense.Defense
             if (wave > targetClearWave)
             {
                 int extraWaves = wave - targetClearWave;
-                hpMult *= (1f + extraWaves * endlessHpGrowthPerWave);
-                speedMult *= (1f + extraWaves * endlessSpeedGrowthPerWave);
+                float endlessHpScale = 1f + extraWaves * Mathf.Max(0.12f, endlessHpGrowthPerWave) + extraWaves * extraWaves * 0.004f;
+                float endlessSpdScale = Mathf.Min(1.85f, 1f + extraWaves * Mathf.Max(0.015f, endlessSpeedGrowthPerWave));
+                hpMult *= endlessHpScale;
+                speedMult *= endlessSpdScale;
             }
 
             return SpawnSpecificEnemy(prefab, hpMult, speedMult);
@@ -179,13 +296,94 @@ namespace MatchDefense.Defense
             return new[] { startPos };
         }
 
+        private WaveEnemyRule[] autoShowcaseRules;
+
+        private WaveEnemyRule[] GetActiveWaveRules()
+        {
+            if (GameManager.Instance != null && GameManager.Instance.IsPostTutorialShowcaseMode)
+            {
+                if (showcaseWaveRules != null && showcaseWaveRules.Length > 0)
+                    return showcaseWaveRules;
+
+                if (showcaseAllEnemyPrefabs != null && showcaseAllEnemyPrefabs.Length > 0)
+                {
+                    if (autoShowcaseRules == null)
+                        autoShowcaseRules = BuildAutoShowcaseRules(showcaseAllEnemyPrefabs, GameManager.Instance.MaxWave);
+                    return autoShowcaseRules;
+                }
+            }
+            return waveRules;
+        }
+
+        private static WaveEnemyRule[] BuildAutoShowcaseRules(GameObject[] prefabs, int totalWaves)
+        {
+            List<GameObject> valid = new List<GameObject>();
+            for (int i = 0; i < prefabs.Length; i++)
+            {
+                if (prefabs[i] != null) valid.Add(prefabs[i]);
+            }
+            if (valid.Count == 0) return null;
+
+            int waves = Mathf.Max(6, totalWaves);
+            // Extra rule at the end (endWave = 0 => matches all endless waves > waves!) with all non-boss enemies mixed evenly
+            WaveEnemyRule[] rules = new WaveEnemyRule[waves + 1];
+            int nonBossCount = valid.Count > 1 ? valid.Count - 1 : 1;
+
+            for (int w = 1; w <= waves; w++)
+            {
+                // On debut odd waves (3, 5, 7...), the 3 debut enemies are injected by BeginWaveSpawning;
+                // the background pool stays with already-established enemies (mostly basic enemies) for gentle ramp!
+                bool isDebutWave = (w > 1 && w % 2 == 1 && (w - 1) / 2 < nonBossCount);
+                int establishedCount = isDebutWave
+                    ? Mathf.Clamp((w - 1) / 2, 1, nonBossCount)
+                    : Mathf.Clamp(1 + (w - 1) / 2, 1, nonBossCount);
+
+                List<EnemySpawnWeight> pool = new List<EnemySpawnWeight>();
+                for (int t = 0; t < establishedCount; t++)
+                {
+                    // Basic enemy (index 0) remains the main backbone so waves feel fair and readable
+                    float weight = (t == 0) ? 2.8f : 1.0f;
+                    pool.Add(new EnemySpawnWeight { enemyPrefab = valid[t], weight = weight });
+                }
+
+                rules[w - 1] = new WaveEnemyRule
+                {
+                    startWave = w,
+                    endWave = w,
+                    enemyPool = pool.ToArray(),
+                    hpMultiplier = 1f + (w - 1) * 0.10f,
+                    speedMultiplier = 1f + (w - 1) * 0.015f
+                };
+            }
+
+            // Endless Mode catch-all rule: all non-boss enemy varieties evenly mixed
+            List<EnemySpawnWeight> endlessPool = new List<EnemySpawnWeight>();
+            for (int t = 0; t < nonBossCount; t++)
+            {
+                float weight = (t == 0) ? 1.5f : 1.0f;
+                endlessPool.Add(new EnemySpawnWeight { enemyPrefab = valid[t], weight = weight });
+            }
+
+            rules[waves] = new WaveEnemyRule
+            {
+                startWave = waves + 1,
+                endWave = 0,
+                enemyPool = endlessPool.ToArray(),
+                hpMultiplier = 1f + waves * 0.10f,
+                speedMultiplier = 1f + waves * 0.015f
+            };
+
+            return rules;
+        }
+
         public WaveEnemyRule FindRuleForWave(int wave)
         {
-            if (waveRules == null) return null;
-            for (int i = waveRules.Length - 1; i >= 0; i--)
+            WaveEnemyRule[] activeRules = GetActiveWaveRules();
+            if (activeRules == null) return null;
+            for (int i = activeRules.Length - 1; i >= 0; i--)
             {
-                if (waveRules[i] != null && waveRules[i].MatchesWave(wave))
-                    return waveRules[i];
+                if (activeRules[i] != null && activeRules[i].MatchesWave(wave))
+                    return activeRules[i];
             }
             return null;
         }

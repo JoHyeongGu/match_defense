@@ -85,20 +85,6 @@ stage_sub_9,9. 대환장 파티,9. Kitchen Chaos Party
 stage_sub_10,10. 뿌리부터 제거하자!,10. Cut Out the Root!
 tut_lobby_open_quest,퀘스트를 달성했어요! 하단의 [퀘스트] 탭을 눌러 보상을 받아볼까요?,You completed a quest! Tap the [Quest] tab at the bottom to claim your reward!
 tut_lobby_claim_quest,[보상 받기] 버튼을 눌러 코인을 수령하세요!,Tap [CLAIM] to collect your bonus coins!
-tut_s1_intro_splitter,새로운 적 [포자낭]이 나타났어요! 처치하면 곰팡이 잔챙이들이 쏟아져 나오니 소보로 같은 광역 공격으로 대비하세요!,"A new enemy [Spore Sac] appeared! It splits into mini molds on death — use Soboro's AoE spin!"
-tut_s1_intro_assassin,위험! [맥각균]이 나타났어요! 아군 유닛 하나를 노려 제거하고 사라지니 프레첼로 멀리서 먼저 저격하세요!,"Danger! [Ergot Horn] appeared! It lunges to eliminate a random unit — snipe it from afar with Pretzel!"
-tut_s1_intro_slime,새로운 적 [블롬]이 나타났어요! 지나간 자리에 노란 점액을 남겨 뒤따르는 적들을 가속시키니 딸기잼으로 속도를 늦추세요!,"A new enemy [Blom] appeared! Its yellow slime trail speeds up other germs — slow them with Strawberry Jam!"
-tut_s1_intro_boss,거대한 [검은 빵 곰팡이 본체]가 나타났어요! 주기적으로 곰팡이를 소환하니 모든 빵 군단의 힘을 합쳐 쓰러뜨리세요!,"The giant [Black Mold Core] has arrived! It summons mold minions — unite your Bakery Squad to defeat it!"
-enemy_tanker_name,플로브,Plob (Armored Mold)
-enemy_tanker_desc,느리지만 껍질이 매우 단단한 곰팡이,Slow but heavily armored mold
-enemy_splitter_name,포자낭,Spore Sac
-enemy_splitter_desc,처치 시 검은 빵 곰팡이 3마리로 분열,Splits into 3 Basic Molds on death
-enemy_assassin_name,맥각균,Ergot Horn
-enemy_assassin_desc,아군 유닛 하나를 노려 제거하고 자폭,Lunges to eliminate a random unit
-enemy_slime_name,블롬,Blom (Slime Nav)
-enemy_slime_desc,지나간 자리에 적을 가속시키는 노란 점액 생성,Leaves a yellow speed-boost slime trail
-enemy_boss_name,검은 빵 곰팡이 본체,Giant Black Mold Core
-enemy_boss_desc,주기적으로 곰팡이를 소환하는 주방의 보스,Kitchen boss that summons mold minions
 play_wave,웨이브,WAVE
 play_endless,무한모드,ENDLESS
 play_auto,자동,Auto
@@ -141,3 +127,24 @@ unit_pretzel_desc,아주 먼 거리에서도 짭짤한 소금탄으로 적을 �
 unit_strawberry_jam_desc,달콤끈적한 딸기잼을 던져 빠른 곰팡이들의 발을 꽁꽁 묶어줘요!,Throws sticky jam to dramatically slow down fast-moving molds!
 unit_butter_desc,주변 아군 빵들에게 고소한 버터를 발라 공격력과 속도를 높여줘요!,Boosts nearby allies' attack power and speed with rich butter!
 tut_s1_store_bonus,"매치를 많이 해서 유닛을 잔뜩 충전해 두세요!\n배치하지 않고 남은 유닛은 클리어 시 보너스 코인이 돼요!","Keep matching to charge extra units!\nUnused charged units turn into bonus coins when you clear the stage!"
+lobby_coming_soon_title,COMING SOON,COMING SOON
+lobby_coming_soon_sub,정식 출시 때 만나요!,See you at official launch!
+enemy_intro_toast_badge,새로운 적 등장!,NEW ENEMY!
+lobby_demo_notice,데모 플레이 버전으로 모든 적이 한 스테이지에 출현합니다!,Demo Version: All enemies appear in this stage!
+enemy_tanker_name,플라부스,Plabus
+enemy_tanker_desc,느리지만 껍질이 매우 단단한 곰팡이,Slow but heavily armored mold
+enemy_splitter_name,포자낭,Spore Sac
+enemy_splitter_desc,처치 시 검은 빵 곰팡이 3마리로 분열,Splits into 3 Basic Molds on death
+enemy_assassin_name,맥각균,Ergot Horn
+enemy_assassin_desc,아군 유닛 하나를 노려 제거하고 자폭,Lunges to eliminate a random unit
+enemy_slime_name,블롭,Blob (Slime Nav)
+enemy_slime_desc,지나간 자리에 적을 가속시키는 노란 점액 생성,Leaves a yellow speed-boost slime trail
+enemy_boss_name,리조푸스,Resopus (Giant Mold)
+enemy_boss_desc,주기적으로 곰팡이를 소환하는 주방의 보스,Kitchen boss that summons mold minions
+tut_s1_intro_crasa,빠른 스피드 [크라사]가 나타났어요! 달리기가 굉장히 빠르니 주의하세요!,"A fast [Crasa] has appeared! It runs very quickly!"
+tut_s1_intro_plabus,[플라부스]가 나타났어요! 이동 속도는 느리지만 굉장히 튼튼해요!,"[Plabus] has appeared! It moves slowly, but is very tough!"
+tut_s1_intro_purpurea,위험! [맥각균]이 나타났어요! 아군 유닛 하나를 노려 제거하고 사라지니 서둘러 처치하세요!,"Danger! [Ergot Horn] appeared! It lunges to eliminate a random unit — take it down quickly!"
+tut_s1_intro_sporangium,[포자낭]이 나타났어요! 처치하면 곰팡이 잔챙이들이 쏟아져 나오니 소보로 같은 광역 공격으로 대비하세요!,"[Sporangium] appeared! It splits into mini molds on death — use Soboro's AoE spin!"
+tut_s1_intro_blob,[블롭]이 나타났어요! 지나간 자리에 노란 점액을 남겨 뒤따르는 적들을 가속시키니 서두르세요!,"[Blob] appeared! Its yellow slime trail speeds up other germs — hurry up!"
+tut_s1_intro_boss,거대한 [리조푸스]가 나타났어요! 주기적으로 곰팡이를 소환하니 모든 빵 군단의 힘을 합쳐 쓰러뜨리세요!,"The Giant [Resopus] has arrived! It summons mold minions — unite your Bakery Squad to defeat it!"
+lobby_tap_skip_anim,화면을 터치하면 애니메이션을 건너뛸 수 있어요,Tap screen to skip animation

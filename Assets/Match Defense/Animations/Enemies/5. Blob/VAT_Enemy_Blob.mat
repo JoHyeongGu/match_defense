@@ -165,7 +165,7 @@ Material:
     - _Surface: 0
     - _TransitionDuration: 0.4
     - _TransitionStartTime: -10
-    - _VatAnimFps: 16
+    - _VatAnimFps: 30
     - _VatAnimLength: 5
     - _VatLoop0: 1
     - _VatLoop1: 0

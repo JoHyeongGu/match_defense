@@ -332,3 +332,100 @@
     opacity: 0.4;
     -unity-background-image-tint-color: rgb(140, 120, 110);
 }
+
+.coming-soon-banner {
+    position: absolute;
+    bottom: 18.5%;
+    align-self: center;
+    width: 94%;
+    height: 15.5%;
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-end;
+    opacity: 1;
+    transition-property: bottom, opacity;
+    transition-duration: 0.32s;
+    transition-timing-function: ease-out-back;
+}
+
+.coming-soon-banner.hide {
+    bottom: -24%;
+    opacity: 0;
+}
+
+.coming-soon-side-img {
+    width: 170px;
+    height: 170px;
+    flex-shrink: 0;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: bottom center;
+    filter: drop-shadow(0 6 10 rgba(0, 0, 0, 0.45));
+}
+
+.coming-soon-side-img--left {
+    margin-right: -14px;
+}
+
+.coming-soon-side-img--right {
+    margin-left: -14px;
+}
+
+.coming-soon-clay-rect {
+    min-width: 56%;
+    height: 82%;
+    padding: 14px 30px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-image: url("project://database/Assets/Match%20Defense/Sprites/UI/Clay_Rects.png?fileID=-1111875157&guid=d8cd81cc99e6902459f2c392b35ef169&type=3#Clay_Rects_1");
+    -unity-background-image-tint-color: rgb(146, 84, 42);
+    -unity-slice-left: 8;
+    -unity-slice-top: 8;
+    -unity-slice-right: 8;
+    -unity-slice-bottom: 8;
+    filter: drop-shadow(0 6 12 rgba(0, 0, 0, 0.5));
+}
+
+.coming-soon-title {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    -unity-font-definition: resource("Hakgyoansim Dunggeunmiso TTF B");
+    -unity-text-align: middle-center;
+    font-size: 48px;
+    color: rgb(255, 255, 255);
+    text-shadow: 2px 3px 5px rgba(0, 0, 0, 0.55);
+}
+
+.coming-soon-sub {
+    width: 100%;
+    margin-top: 6px;
+    padding: 0;
+    -unity-font-definition: resource("Paperlogy/Paperlogy-7Bold");
+    -unity-text-align: middle-center;
+    font-size: 28px;
+    color: rgb(255, 240, 214);
+    text-shadow: 1px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.demo-stamp-badge {
+    position: absolute;
+    left: 20%;
+    top: 0%;
+    padding: 10px 24px;
+    rotate: -18deg;
+    transform-origin: center;
+    background-image: url("project://database/Assets/Match%20Defense/Sprites/UI/Clay_Rects.png?fileID=-1111875157&guid=d8cd81cc99e6902459f2c392b35ef169&type=3#Clay_Rects_1");
+    -unity-background-image-tint-color: rgb(214, 52, 40);
+    -unity-slice-left: 8;
+    -unity-slice-top: 8;
+    -unity-slice-right: 8;
+    -unity-slice-bottom: 8;
+    -unity-font-definition: resource("Hakgyoansim Dunggeunmiso TTF B");
+    -unity-text-align: middle-center;
+    font-size: 38px;
+    color: rgb(255, 255, 255);
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.55);
+    filter: drop-shadow(0 4 8 rgba(0, 0, 0, 0.5));
+}

@@ -29,6 +29,10 @@ namespace MatchDefense
         [SerializeField] private int clearRewardCoins = 100;
         [SerializeField] private int coinsPerUnplacedUnit = 25;
 
+        [Header("<color=yellow>Exhibition Showcase Mode</color>")]
+        [SerializeField] private bool enableShowcaseAfterTutorial = true;
+        [SerializeField] private int showcaseMaxWave = 15;
+
         [Header("<color=yellow>Wave Settings</color>")]
         [SerializeField] private int baseEnemyCount = 15;
         [SerializeField] private float baseSpawnInterval = 1.5f;
@@ -55,6 +59,17 @@ namespace MatchDefense
         public bool IsStageCleared => isStageCleared;
         public bool IsEndlessMode => isEndlessMode;
         public bool IsAwaitingEndlessChoice => isAwaitingEndlessChoice;
+        public bool IsPostTutorialShowcaseMode => enableShowcaseAfterTutorial
+            && MainStageIndex == 0
+            && SubStageIndex == 0
+            && ProgramManager.Instance != null
+            && ProgramManager.Instance.IsTutorialCompleted("lobby_gacha_equip");
+
+        public bool IsFirstStageTutorialRun => enableShowcaseAfterTutorial
+            && MainStageIndex == 0
+            && SubStageIndex == 0
+            && ProgramManager.Instance != null
+            && !ProgramManager.Instance.IsTutorialCompleted("lobby_gacha_equip");
 
         public float BgmVolume => ProgramManager.Instance != null ? ProgramManager.Instance.BgmVolume : 1f;
         public float SfxVolume => ProgramManager.Instance != null ? ProgramManager.Instance.SfxVolume : 1f;
@@ -128,6 +143,15 @@ namespace MatchDefense
                     if (subCfg.targetClearWave > 0) maxWave = subCfg.targetClearWave;
                     if (subCfg.clearRewardCoins > 0) clearRewardCoins = subCfg.clearRewardCoins;
                     if (subCfg.coinsPerUnplacedUnit >= 0) coinsPerUnplacedUnit = subCfg.coinsPerUnplacedUnit;
+                }
+
+                if (IsPostTutorialShowcaseMode)
+                {
+                    maxWave = Mathf.Max(maxWave, showcaseMaxWave);
+                }
+                else if (IsFirstStageTutorialRun)
+                {
+                    maxWave = 6;
                 }
             }
             else
@@ -242,9 +266,29 @@ namespace MatchDefense
                     ? rule.overrideSpawnInterval
                     : Mathf.Max(minSpawnInterval, baseSpawnInterval * Mathf.Pow(intervalDecreaseRate, currentWave - 1));
 
-                int currentEnemyCount = (rule != null && rule.overrideEnemyCount > 0)
-                    ? rule.overrideEnemyCount
-                    : Mathf.RoundToInt(baseEnemyCount * (baseSpawnInterval / currentInterval));
+                int currentEnemyCount;
+                if (IsFirstStageTutorialRun)
+                {
+                    // Gentle 6-wave tutorial count ramp (4, 6, 8, 10, 12, 15)
+                    int[] tutCounts = { 4, 6, 8, 10, 12, 15 };
+                    currentEnemyCount = tutCounts[Mathf.Clamp(currentWave - 1, 0, tutCounts.Length - 1)];
+                    currentInterval = Mathf.Max(0.65f, 1.35f - (currentWave - 1) * 0.11f);
+                }
+                else
+                {
+                    currentEnemyCount = (rule != null && rule.overrideEnemyCount > 0)
+                        ? rule.overrideEnemyCount
+                        : Mathf.RoundToInt(baseEnemyCount * (baseSpawnInterval / currentInterval));
+                }
+
+                if (isEndlessMode && currentWave > maxWave)
+                {
+                    int extra = currentWave - maxWave;
+                    currentEnemyCount += extra * 2;
+                    currentInterval = Mathf.Max(minSpawnInterval, currentInterval * Mathf.Pow(0.96f, extra));
+                }
+
+                enemySpawner.BeginWaveSpawning(currentWave, currentEnemyCount);
 
                 for (int i = 0; i < currentEnemyCount; i++)
                 {
@@ -259,6 +303,9 @@ namespace MatchDefense
                     yield return null;
 
                 if (isGameOver) break;
+
+                // Recharge 1 turn whenever a wave is cleared
+                MatchManager.Instance?.AddTurn(1);
 
                 if (!isEndlessMode && currentWave >= maxWave)
                 {

@@ -127,6 +127,38 @@ namespace MatchDefense.Defense
         #region Death
         public void Kill() => Die();
 
+        public void RemoveImmediate()
+        {
+            if (isDead) return;
+            isDead = true;
+
+            if (CurrentlySelectedUnit == this)
+            {
+                CurrentlySelectedUnit = null;
+                OnUnitSelected?.Invoke(null);
+            }
+
+            StopAllCoroutines();
+            attackCoroutine = null;
+            returnIdleCoroutine = null;
+
+            if (MatchManager.Instance != null)
+                MatchManager.Instance.RemoveSpawnedUnit(this);
+
+            Collider[] colliders = GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < colliders.Length; i++)
+            {
+                if (colliders[i] != null) colliders[i].enabled = false;
+            }
+
+            transform.DOKill();
+            transform.DOScale(0f, 0.28f).SetEase(Ease.InBack).OnComplete(() =>
+            {
+                transform.DOKill();
+                Destroy(gameObject);
+            });
+        }
+
         public override void Attacked(float dmg) => Die();
 
         protected override void Die()

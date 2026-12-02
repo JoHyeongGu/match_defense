@@ -10,6 +10,13 @@ public partial class PageScroll : VisualElement
 
     public int CurrentPage => m_CurrentPage;
     public int PageCount => m_ContentContainer != null ? m_ContentContainer.childCount : 0;
+    public int MaxAccessiblePage { get; set; } = -1;
+
+    private int GetMaxPageIndex()
+    {
+        int totalMax = Mathf.Max(0, m_ContentContainer.childCount - 1);
+        return MaxAccessiblePage >= 0 ? Mathf.Min(MaxAccessiblePage, totalMax) : totalMax;
+    }
 
     private VisualElement m_ContentContainer;
     public override VisualElement contentContainer => m_ContentContainer;
@@ -49,7 +56,7 @@ public partial class PageScroll : VisualElement
 
     public void GoToPage(int pageIndex, bool animate = true)
     {
-        int maxIdx = Mathf.Max(0, m_ContentContainer.childCount - 1);
+        int maxIdx = GetMaxPageIndex();
         int clamped = Mathf.Clamp(pageIndex, 0, maxIdx);
 
         if (m_ViewWidth <= 0f)
@@ -99,6 +106,11 @@ public partial class PageScroll : VisualElement
 
     private void UpdateOffset(float newOffset)
     {
+        if (m_ViewWidth > 0f)
+        {
+            float minOffset = -GetMaxPageIndex() * m_ViewWidth;
+            newOffset = Mathf.Clamp(newOffset, minOffset, 0f);
+        }
         m_CurrentOffset = newOffset;
         m_ContentContainer.style.translate = new Translate(m_CurrentOffset, 0, 0);
 
@@ -160,7 +172,7 @@ public partial class PageScroll : VisualElement
         float dragDistance = endX - m_PointerStartX;
         float threshold = m_ViewWidth * 0.15f;
 
-        if (dragDistance < -threshold && m_CurrentPage < m_ContentContainer.childCount - 1)
+        if (dragDistance < -threshold && m_CurrentPage < GetMaxPageIndex())
         {
             m_CurrentPage++;
         }
@@ -174,7 +186,7 @@ public partial class PageScroll : VisualElement
 
     private void SnapToPage(int page, bool animate)
     {
-        m_CurrentPage = Mathf.Clamp(page, 0, Mathf.Max(0, m_ContentContainer.childCount - 1));
+        m_CurrentPage = Mathf.Clamp(page, 0, GetMaxPageIndex());
         m_TargetOffset = -m_CurrentPage * m_ViewWidth;
 
         if (animate)

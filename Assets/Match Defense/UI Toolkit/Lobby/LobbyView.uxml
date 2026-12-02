@@ -21,6 +21,14 @@
             <ui:Button name="play-btn" class="play-btn">
                 <ui:Image name="play-btn-icon"/>
             </ui:Button>
+            <ui:VisualElement name="coming-soon-banner" picking-mode="Ignore" class="coming-soon-banner hide">
+                <ui:VisualElement name="coming-soon-left-img" picking-mode="Ignore" class="coming-soon-side-img coming-soon-side-img--left"/>
+                <ui:VisualElement name="coming-soon-clay-rect" picking-mode="Ignore" class="coming-soon-clay-rect">
+                    <LocalizedLabel name="coming-soon-title" localization-key="lobby_coming_soon_title" text="COMING SOON" font-size="0" picking-mode="Ignore" class="coming-soon-title"/>
+                    <LocalizedLabel name="coming-soon-sub" localization-key="lobby_coming_soon_sub" text="See you at official launch!" font-size="0" picking-mode="Ignore" class="coming-soon-sub"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="coming-soon-right-img" picking-mode="Ignore" class="coming-soon-side-img coming-soon-side-img--right"/>
+            </ui:VisualElement>
             <ui:VisualElement name="pages" picking-mode="Ignore" style="flex-grow: 1; position: absolute; width: 100%; height: 100%;"/>
             <ui:VisualElement name="top" picking-mode="Ignore" class="lobby-top-bar">
                 <ui:VisualElement name="coin-status" class="clay-coin-pill">

@@ -45,21 +45,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33a2b3c4d5e64789a0b1c2d3e4f50003, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MatchDefense.Defense.SlimeTrailEnemy
-  maxHP: 14
-  enemyId: enemy_slime
+  maxHP: 6
+  enemyId: blob
   nameLocalizationKey: enemy_slime_name
   descLocalizationKey: enemy_slime_desc
-  speed: 0.85
+  speed: 1.2
   leakDamage: 2
   animIndex: 0
-  bodyRenderer: {fileID: 0}
+  bodyRenderer: {fileID: 4588911194539199026}
   hpBarOffset: {x: 0, y: 2.2, z: 0}
-  dropInterval: 0.8
-  zoneRadius: 1.25
-  zoneDuration: 5.5
-  hasteMultiplier: 1.6
+  dropDistance: 0.72
+  zoneRadius: 1.1
+  zoneDuration: 5
+  hasteMultiplier: 2
+  groundOffsetY: 0.06
   slimeColor: {r: 0.95, g: 0.86, b: 0.16, a: 0.85}
-  slimeMaterial: {fileID: 2100000, guid: 7e59dea6e1b9cc24c9072bf98ea4e3fb, type: 2}
+  slimeMaterial: {fileID: 2100000, guid: a1233e10422ec7b4a96b3b1458097d99, type: 2}
 --- !u!1 &1441205550119403290
 GameObject:
   m_ObjectHideFlags: 0

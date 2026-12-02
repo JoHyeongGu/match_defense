@@ -56538,7 +56538,7 @@ Transform:
   m_GameObject: {fileID: 748592188}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -0.14680001, y: 29.204838, z: -1.5925837}
+  m_LocalPosition: {x: -0.28, y: 23.87, z: 0.35}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -56770,9 +56770,41 @@ MonoBehaviour:
     stepTimeScale: 1
     dialogPosition: 1
   enemyIntroTriggers:
-  - introTutorialId: stage_2_new_enemy
-    targetEnemyId: enemy_runner
-    messageLocalizationKey: tut_s2_enemy_runner
+  - introTutorialId: Crasa
+    targetEnemyId: crasa
+    messageLocalizationKey: tut_s1_intro_crasa
+    enemyThumbnailSprite: {fileID: -2014808337, guid: d3f4a40662587454f80072bbeddae3d3, type: 3}
+    toastDisplaySeconds: 4
+    spotlightSize: {x: 0, y: 0}
+  - introTutorialId: Plabus
+    targetEnemyId: plabus
+    messageLocalizationKey: tut_s1_intro_plabus
+    enemyThumbnailSprite: {fileID: 2041139418, guid: d3f4a40662587454f80072bbeddae3d3, type: 3}
+    toastDisplaySeconds: 4
+    spotlightSize: {x: 0, y: 0}
+  - introTutorialId: Purpurea
+    targetEnemyId: purpurea
+    messageLocalizationKey: tut_s1_intro_purpurea
+    enemyThumbnailSprite: {fileID: -755058393, guid: d3f4a40662587454f80072bbeddae3d3, type: 3}
+    toastDisplaySeconds: 4
+    spotlightSize: {x: 0, y: 0}
+  - introTutorialId: Blob
+    targetEnemyId: blob
+    messageLocalizationKey: tut_s1_intro_blob
+    enemyThumbnailSprite: {fileID: 343950461, guid: d3f4a40662587454f80072bbeddae3d3, type: 3}
+    toastDisplaySeconds: 4
+    spotlightSize: {x: 0, y: 0}
+  - introTutorialId: Sporangium
+    targetEnemyId: sporangium
+    messageLocalizationKey: tut_s1_intro_sporangium
+    enemyThumbnailSprite: {fileID: 343950461, guid: d3f4a40662587454f80072bbeddae3d3, type: 3}
+    toastDisplaySeconds: 4
+    spotlightSize: {x: 0, y: 0}
+  - introTutorialId: Boss
+    targetEnemyId: boss
+    messageLocalizationKey: tut_s1_intro_boss
+    enemyThumbnailSprite: {fileID: 343950461, guid: d3f4a40662587454f80072bbeddae3d3, type: 3}
+    toastDisplaySeconds: 4
     spotlightSize: {x: 0, y: 0}
 --- !u!4 &774418332
 Transform:
@@ -117571,6 +117603,8 @@ MonoBehaviour:
   lobbySceneName: Lobby
   clearRewardCoins: 450
   coinsPerUnplacedUnit: 25
+  enableShowcaseAfterTutorial: 1
+  showcaseMaxWave: 15
   baseEnemyCount: 8
   baseSpawnInterval: 1.5
   intervalDecreaseRate: 0.85
@@ -140064,6 +140098,16 @@ MonoBehaviour:
     speedMultiplier: 1
     overrideEnemyCount: 9
     overrideSpawnInterval: 1.35
+  showcaseWaveRules: []
+  showcaseAllEnemyPrefabs:
+  - {fileID: 2320582986695531841, guid: 872a6262dc9c25b4eae1f1097801513a, type: 3}
+  - {fileID: 2320582986695531841, guid: 118ec1d59524dfd4b89a13121ba8aa09, type: 3}
+  - {fileID: 2001001, guid: c3d4e5f6a7b84901c2d3e4f5a6b78903, type: 3}
+  - {fileID: 2001001, guid: e5f6a7b8c9d04123e4f5a6b7c8d90105, type: 3}
+  - {fileID: 2001001, guid: f6a7b8c9d0e14234f5a6b7c8d9e01206, type: 3}
+  - {fileID: 2001001, guid: d4e5f6a7b8c94012d3e4f5a6b7c89004, type: 3}
+  - {fileID: 2001001, guid: 07a8b9c0d1e24345a6b7c8d9e0f12307, type: 3}
+  debutTasteCount: 3
   endlessHpGrowthPerWave: 0.08
   endlessSpeedGrowthPerWave: 0.015
 --- !u!43 &1998460643

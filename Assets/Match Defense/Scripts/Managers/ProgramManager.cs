@@ -531,6 +531,21 @@ namespace MatchDefense
             return 0;
         }
 
+        public void ResetSubStageStars(int mainIndex, int subIndex)
+        {
+            for (int i = 0; i < _saveData.subStageStars.Count; i++)
+            {
+                var rec = _saveData.subStageStars[i];
+                if (rec.mainStageIndex == mainIndex && rec.subStageIndex == subIndex)
+                {
+                    rec.bestStars = 0;
+                    SavePlayerData();
+                    OnStageProgressChanged?.Invoke();
+                    return;
+                }
+            }
+        }
+
         private void SetBestSubStageStars(int mainIndex, int subIndex, int stars)
         {
             int clamped = Mathf.Clamp(stars, 0, 5);

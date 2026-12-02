@@ -45,11 +45,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 69822aca37492924386a4f72b598d8b0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MatchDefense.Defense.Enemy
-  maxHP: 4
-  enemyId: enemy_runner
+  maxHP: 3
+  enemyId: crasa
   nameLocalizationKey: enemy_runner_name
   descLocalizationKey: enemy_runner_desc
-  speed: 2.8
+  speed: 3
   leakDamage: 1
   animIndex: 0
   bodyRenderer: {fileID: 8144523453187242196}

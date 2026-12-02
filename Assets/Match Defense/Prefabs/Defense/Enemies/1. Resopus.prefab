@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MatchDefense.Defense.Enemy
   maxHP: 4
-  enemyId: enemy_normal
+  enemyId: resopus
   nameLocalizationKey: enemy_normal_name
   descLocalizationKey: enemy_normal_desc
   speed: 1.1

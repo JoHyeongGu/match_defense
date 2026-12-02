@@ -429,7 +429,7 @@ namespace MatchDefense.UI
             {
                 SoundManager.Instance?.PlaySFX(SfxType.ButtonClick);
                 CoinFlyEffect.TriggerLightHaptic(20);
-                target.Kill();
+                target.RemoveImmediate();
             }
         }
         #endregion

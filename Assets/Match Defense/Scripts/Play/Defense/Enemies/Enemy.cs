@@ -48,8 +48,10 @@ namespace MatchDefense.Defense
         protected Tween pathTween;
         protected bool isDead;
         protected bool hasReachedGoal;
+        protected bool isUntargetable;
 
         private MaterialPropertyBlock propBlock;
+        private Material customVatMaterialInstance;
         private float pathLength;
         private float startProgressOffset;
         private float runtimeSpeed;
@@ -71,11 +73,15 @@ namespace MatchDefense.Defense
         private static readonly int TransitionStartTimeId = Shader.PropertyToID("_TransitionStartTime");
         private static readonly int StartTime0Id = Shader.PropertyToID("_StartTime0");
         private static readonly int StartTime1Id = Shader.PropertyToID("_StartTime1");
+        private static readonly int EnableVat0Id = Shader.PropertyToID("_EnableVat0");
+        private static readonly int VatLoop0Id = Shader.PropertyToID("_VatLoop0");
         private static readonly int EnableVat1Id = Shader.PropertyToID("_EnableVat1");
         private static readonly int VatLoop1Id = Shader.PropertyToID("_VatLoop1");
         private static readonly int VatAnimFpsId = Shader.PropertyToID("_VatAnimFps");
         private static readonly int VatPosTex0Id = Shader.PropertyToID("_VatPosTex0");
+        private static readonly int VatNormTex0Id = Shader.PropertyToID("_VatNormTex0");
         private static readonly int VatPosTex1Id = Shader.PropertyToID("_VatPosTex1");
+        private static readonly int VatNormTex1Id = Shader.PropertyToID("_VatNormTex1");
 
         #region Unity Lifecycle
         protected virtual void Awake()
@@ -118,6 +124,11 @@ namespace MatchDefense.Defense
             transform.DOKill();
 
             hpFillTween?.Kill();
+            if (customVatMaterialInstance != null)
+            {
+                Destroy(customVatMaterialInstance);
+                customVatMaterialInstance = null;
+            }
             if (hpBarRoot != null)
             {
                 hpBarRoot.RemoveFromHierarchy();
@@ -133,6 +144,7 @@ namespace MatchDefense.Defense
         protected virtual void OnEnemyInit() { }
         protected virtual void OnEnemyUpdate() { }
         protected virtual void OnEnemyDied() { }
+        protected virtual void OnDieAnimationCompleted() { }
         #endregion
 
         #region Visual & UI Toolkit HP Bar
@@ -300,6 +312,11 @@ namespace MatchDefense.Defense
             if (hpBarFill != null)
             {
                 hpFillTween?.Kill();
+            if (customVatMaterialInstance != null)
+            {
+                Destroy(customVatMaterialInstance);
+                customVatMaterialInstance = null;
+            }
                 hpFillTween = DOTween.To(
                     () => currentHpFillRatio,
                     v =>
@@ -349,6 +366,8 @@ namespace MatchDefense.Defense
             float delay = SetAnimation(State.Die);
             if (delay > 0f) yield return new WaitForSeconds(delay);
 
+            OnDieAnimationCompleted();
+
             transform.DOScale(0f, 0.45f).SetEase(Ease.InBack).OnComplete(() =>
             {
                 transform.DOKill();
@@ -364,7 +383,59 @@ namespace MatchDefense.Defense
         #endregion
 
         #region VAT Animation
-        private float SetAnimation(State state)
+        protected float PlayCustomVatAnimation(Texture2D posTex, Texture2D normTex, bool loop = false)
+        {
+            if (bodyRenderer == null || bodyRenderer.sharedMaterial == null) return 0f;
+            if (posTex == null) return 0f;
+            if (!bodyRenderer.sharedMaterial.HasProperty(CurrentAnimIndexId)) return 0f;
+
+            // Assign custom VAT textures to the currently inactive slot (0 -> 1, 1 -> 0) on an instanced material
+            int targetSlot = animIndex == 0 ? 1 : 0;
+            if (customVatMaterialInstance == null)
+                customVatMaterialInstance = bodyRenderer.material;
+
+            if (targetSlot == 1)
+            {
+                customVatMaterialInstance.SetTexture(VatPosTex1Id, posTex);
+                if (normTex != null) customVatMaterialInstance.SetTexture(VatNormTex1Id, normTex);
+            }
+            else
+            {
+                customVatMaterialInstance.SetTexture(VatPosTex0Id, posTex);
+                if (normTex != null) customVatMaterialInstance.SetTexture(VatNormTex0Id, normTex);
+            }
+
+            float now = Time.time;
+            animIndex = targetSlot;
+
+            bodyRenderer.GetPropertyBlock(propBlock);
+            propBlock.SetFloat(CurrentAnimIndexId, targetSlot);
+            propBlock.SetFloat(TransitionStartTimeId, now);
+
+            if (targetSlot == 1)
+            {
+                propBlock.SetFloat(EnableVat1Id, 1f);
+                propBlock.SetFloat(VatLoop1Id, loop ? 1f : 0f);
+                propBlock.SetFloat(StartTime1Id, now);
+            }
+            else
+            {
+                propBlock.SetFloat(EnableVat0Id, 1f);
+                propBlock.SetFloat(VatLoop0Id, loop ? 1f : 0f);
+                propBlock.SetFloat(StartTime0Id, now);
+            }
+
+            bodyRenderer.SetPropertyBlock(propBlock);
+
+            float fps = customVatMaterialInstance.HasProperty(VatAnimFpsId)
+                ? customVatMaterialInstance.GetFloat(VatAnimFpsId)
+                : 15f;
+            if (fps <= 0.001f) fps = 15f;
+
+            return posTex.height / fps;
+        }
+
+        protected float SetAnimation(State state)
         {
             int targetAnim = (int)state;
             if (animIndex == targetAnim || bodyRenderer == null) return 0f;

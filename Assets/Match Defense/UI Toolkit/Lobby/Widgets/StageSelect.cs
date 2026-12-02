@@ -1,5 +1,7 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UIElements;
+using DG.Tweening;
 
 [UxmlElement]
 public partial class StageSelect : VisualElement
@@ -139,6 +141,7 @@ public partial class StageSelect : VisualElement
     private LocalizedLabel m_Label;
     private VisualElement m_StarsContainer;
     private Image[] m_StarImages = new Image[5];
+    private Label m_DemoBadge;
 
     public StageSelect()
     {
@@ -198,6 +201,11 @@ public partial class StageSelect : VisualElement
 
         hierarchy.Add(m_StarsContainer);
 
+        m_DemoBadge = new Label("DEMO") { name = "demo-stamp-badge", pickingMode = PickingMode.Ignore };
+        m_DemoBadge.AddToClassList("demo-stamp-badge");
+        m_DemoBadge.style.display = DisplayStyle.None;
+        hierarchy.Add(m_DemoBadge);
+
         UpdateStars();
         UpdateTextStyles();
     }
@@ -240,6 +248,75 @@ public partial class StageSelect : VisualElement
 
         m_Label.style.color = m_TextColor;
         m_Label.style.unityTextOutlineColor = m_OutlineColor;
+    }
+
+    public void SetDemoBadgeVisible(bool visible, bool animateStamp = false)
+    {
+        if (m_DemoBadge == null) return;
+        m_DemoBadge.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+        if (!visible) return;
+
+        m_DemoBadge.BringToFront();
+        if (animateStamp)
+        {
+            m_DemoBadge.style.scale = new Scale(new Vector3(2.8f, 2.8f, 1f));
+            m_DemoBadge.style.opacity = 0f;
+            DOVirtual.Float(0f, 1f, 0.14f, a =>
+            {
+                if (m_DemoBadge != null && m_DemoBadge.panel != null)
+                    m_DemoBadge.style.opacity = a;
+            }).SetUpdate(true);
+            DOVirtual.Float(2.8f, 1f, 0.28f, s =>
+            {
+                if (m_DemoBadge != null && m_DemoBadge.panel != null)
+                    m_DemoBadge.style.scale = new Scale(new Vector3(s, s, 1f));
+            }).SetEase(Ease.OutBack).SetUpdate(true);
+        }
+        else
+        {
+            m_DemoBadge.style.scale = new Scale(Vector3.one);
+            m_DemoBadge.style.opacity = 1f;
+        }
+    }
+
+    public IEnumerator AnimateDrainStarsToZeroRoutine()
+    {
+        if (m_StarImages == null) yield break;
+
+        for (int i = m_StarImages.Length - 1; i >= 0; i--)
+        {
+            Image star = m_StarImages[i];
+            if (star == null) continue;
+            if (i >= m_FilledCount) continue;
+
+            star.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(50));
+            bool stepDone = false;
+
+            Sequence seq = DOTween.Sequence().SetUpdate(true);
+            seq.Append(DOVirtual.Float(1f, 0f, 0.16f, s =>
+            {
+                if (star.panel != null) star.style.scale = new Scale(new Vector3(s, s, 1f));
+            }).SetEase(Ease.InBack));
+            seq.AppendCallback(() =>
+            {
+                if (star.panel != null)
+                {
+                    star.sprite = m_EmptyStar;
+                    star.tintColor = Color.white;
+                }
+            });
+            seq.Append(DOVirtual.Float(0f, 1f, 0.14f, s =>
+            {
+                if (star.panel != null) star.style.scale = new Scale(new Vector3(s, s, 1f));
+            }).SetEase(Ease.OutBack));
+            seq.OnComplete(() => stepDone = true);
+
+            while (!stepDone) yield return null;
+            yield return new WaitForSecondsRealtime(0.05f);
+        }
+
+        m_FilledCount = 0;
+        UpdateStars();
     }
 
     #endregion

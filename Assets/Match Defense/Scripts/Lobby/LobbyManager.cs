@@ -50,12 +50,25 @@ namespace MatchDefense.Lobby
         [SerializeField] private string tutorialGuaranteedUnitId = "baguette";
         [SerializeField] private bool freeGachaDuringTutorial = true;
 
+        [Header("<color=yellow>Exhibition Coming Soon</color>")]
+        [SerializeField] private bool onlyStageOnePlayable = true;
+        [SerializeField] private Sprite comingSoonLeftSprite;
+        [SerializeField] private Sprite comingSoonRightSprite;
+
         private int uiVersion = -1;
         private VisualElement _rootElement;
         private LocalizedLabel _stageTitleLabel;
         private VisualElement _coinPill;
         private Label _coinLabel;
         private Button _playButton;
+        private VisualElement _comingSoonBanner;
+        private VisualElement _comingSoonLeftImg;
+        private VisualElement _comingSoonRightImg;
+        private VisualElement _demoToast;
+        private Label _demoToastLabel;
+        private Sequence _demoToastSeq;
+        private Label _skipHintLabel;
+        private Tween _skipHintPulseTween;
         private Button _skipButton;
         private Button _settingButton;
         private PageScroll m_PageScroll;
@@ -99,16 +112,22 @@ namespace MatchDefense.Lobby
                 ProgramManager.Instance.OnCoinsChanged += HandleCoinsChanged;
                 ProgramManager.Instance.OnStageProgressChanged += RefreshStageSelectItems;
             }
+            if (TutorialManager.Instance != null)
+                TutorialManager.Instance.OnTutorialFinished += HandleLobbyTutorialFinished;
         }
 
         private void OnDisable()
         {
+            _demoToastSeq?.Kill();
+            ShowSkipHint(false);
             DestroyUI();
             if (ProgramManager.Instance != null)
             {
                 ProgramManager.Instance.OnCoinsChanged -= HandleCoinsChanged;
                 ProgramManager.Instance.OnStageProgressChanged -= RefreshStageSelectItems;
             }
+            if (TutorialManager.Instance != null)
+                TutorialManager.Instance.OnTutorialFinished -= HandleLobbyTutorialFinished;
         }
 
         private void Start()
@@ -166,6 +185,8 @@ namespace MatchDefense.Lobby
                 if (runLobbyTutorial && TutorialManager.Instance != null)
                 {
                     yield return new WaitForSecondsRealtime(0.45f);
+                    TutorialManager.Instance.OnTutorialFinished -= HandleLobbyTutorialFinished;
+                    TutorialManager.Instance.OnTutorialFinished += HandleLobbyTutorialFinished;
                     TutorialManager.Instance.TryStartTutorial("lobby_gacha_equip");
                 }
             }
@@ -346,9 +367,15 @@ namespace MatchDefense.Lobby
             _coinLabel = rootElement.Q<Label>("coin-label");
             CoinFlyEffect.ApplyCoinSprite(rootElement.Q<VisualElement>("coin-icon"), rootElement.Q<VisualElement>("coin-icon")?.Q<Label>());
             _playButton = rootElement.Q<Button>("play-btn");
+            _comingSoonBanner = rootElement.Q<VisualElement>("coming-soon-banner");
+            _comingSoonLeftImg = rootElement.Q<VisualElement>("coming-soon-left-img");
+            _comingSoonRightImg = rootElement.Q<VisualElement>("coming-soon-right-img");
+            ApplyComingSoonSprites();
             _skipButton = rootElement.Q<Button>("skip-btn");
             _settingButton = rootElement.Q<Button>("setting-btn");
             m_PageScroll = rootElement.Q<PageScroll>("sub-stage-scroll");
+            if (m_PageScroll != null)
+                m_PageScroll.MaxAccessiblePage = onlyStageOnePlayable ? 1 : -1;
 
             _playButton?.RemoveFromClassList("hide");
             if (_skipButton != null)
@@ -448,19 +475,182 @@ namespace MatchDefense.Lobby
                     if (subLabel != null)
                         subLabel.LocalizationKey = subCfg.subTitleLocalizationKey;
                 }
+
+                if (onlyStageOnePlayable && i > 1)
+                    stageItems[i].style.display = DisplayStyle.None;
+                else
+                    stageItems[i].style.display = DisplayStyle.Flex;
+
+                bool showDemo = onlyStageOnePlayable
+                    && _selectedMainStageIndex == 0
+                    && i == 0
+                    && ProgramManager.Instance.IsTutorialCompleted("lobby_gacha_equip");
+                stageItems[i].SetDemoBadgeVisible(showDemo, animateStamp: false);
             }
 
             UpdatePlayButtonImmediate(_selectedSubStageIndex);
         }
 
+        private void ApplyComingSoonSprites()
+        {
+            if (_comingSoonLeftImg != null)
+            {
+                if (comingSoonLeftSprite != null)
+                {
+                    _comingSoonLeftImg.style.backgroundImage = new StyleBackground(comingSoonLeftSprite);
+                    _comingSoonLeftImg.style.display = DisplayStyle.Flex;
+                }
+                else
+                {
+                    _comingSoonLeftImg.style.display = DisplayStyle.None;
+                }
+            }
+
+            if (_comingSoonRightImg != null)
+            {
+                if (comingSoonRightSprite != null)
+                {
+                    _comingSoonRightImg.style.backgroundImage = new StyleBackground(comingSoonRightSprite);
+                    _comingSoonRightImg.style.display = DisplayStyle.Flex;
+                }
+                else
+                {
+                    _comingSoonRightImg.style.display = DisplayStyle.None;
+                }
+            }
+        }
+
+        private void HandleLobbyTutorialFinished()
+        {
+            if (!onlyStageOnePlayable) return;
+            StartCoroutine(ReturnToStageOneAfterTutorialRoutine());
+        }
+
+        private IEnumerator ReturnToStageOneAfterTutorialRoutine()
+        {
+            yield return new WaitForSecondsRealtime(0.45f);
+            SwitchPage(-1);
+            yield return new WaitForSecondsRealtime(0.55f);
+
+            if (m_PageScroll != null)
+                m_PageScroll.GoToPage(0, animate: true);
+
+            yield return new WaitForSecondsRealtime(0.95f);
+
+            StageSelect stageOneItem = m_PageScroll != null ? m_PageScroll.Q<StageSelect>() : null;
+            if (stageOneItem != null)
+            {
+                SoundManager.Instance?.PlaySFX(SfxType.GachaReveal);
+                CoinFlyEffect.TriggerLightHaptic(30);
+                stageOneItem.SetDemoBadgeVisible(true, animateStamp: true);
+            }
+
+            ShowDemoInfoToast();
+
+            yield return new WaitForSecondsRealtime(0.85f);
+
+            if (stageOneItem != null)
+                yield return stageOneItem.AnimateDrainStarsToZeroRoutine();
+
+            ProgramManager.Instance?.ResetSubStageStars(0, 0);
+        }
+
+        private void ShowDemoInfoToast()
+        {
+            if (_rootElement == null) return;
+
+            if (_demoToast == null || _demoToast.panel == null)
+            {
+                _demoToast = new VisualElement { name = "lobby-demo-toast", pickingMode = PickingMode.Ignore };
+                _demoToast.style.position = Position.Absolute;
+                _demoToast.style.top = Length.Percent(8.5f);
+                _demoToast.style.left = Length.Percent(5f);
+                _demoToast.style.right = Length.Percent(5f);
+                _demoToast.style.paddingTop = _demoToast.style.paddingBottom = 18f;
+                _demoToast.style.paddingLeft = _demoToast.style.paddingRight = 24f;
+                _demoToast.style.borderTopLeftRadius = _demoToast.style.borderTopRightRadius =
+                    _demoToast.style.borderBottomLeftRadius = _demoToast.style.borderBottomRightRadius = 26f;
+                _demoToast.style.backgroundColor = new Color(0.22f, 0.12f, 0.06f, 0.95f);
+                _demoToast.style.borderTopWidth = _demoToast.style.borderBottomWidth =
+                    _demoToast.style.borderLeftWidth = _demoToast.style.borderRightWidth = 4f;
+                Color bCol = new Color(0.95f, 0.36f, 0.28f, 0.95f);
+                _demoToast.style.borderTopColor = _demoToast.style.borderBottomColor =
+                    _demoToast.style.borderLeftColor = _demoToast.style.borderRightColor = bCol;
+                _demoToast.style.justifyContent = Justify.Center;
+                _demoToast.style.alignItems = Align.Center;
+
+                _demoToastLabel = new Label("") { pickingMode = PickingMode.Ignore };
+                _demoToastLabel.style.whiteSpace = WhiteSpace.Normal;
+                _demoToastLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
+                _demoToastLabel.style.fontSize = 32f;
+                _demoToastLabel.style.color = new Color(1f, 0.96f, 0.90f, 1f);
+                Font bodyFont = Resources.Load<Font>("Paperlogy/Paperlogy-7Bold");
+                if (bodyFont != null) _demoToastLabel.style.unityFont = bodyFont;
+                _demoToast.Add(_demoToastLabel);
+                _rootElement.Add(_demoToast);
+            }
+
+            string msg = UIManager.Instance != null
+                ? UIManager.Instance.GetText("lobby_demo_notice")
+                : "Demo Version: All enemies appear in this stage!";
+            if (string.IsNullOrEmpty(msg) || msg.StartsWith("#"))
+                msg = "Demo Version: All enemies appear in this stage!";
+            if (_demoToastLabel != null) _demoToastLabel.text = msg;
+
+            _demoToastSeq?.Kill();
+            _demoToast.style.display = DisplayStyle.Flex;
+            _demoToast.BringToFront();
+            _demoToast.style.opacity = 0f;
+            _demoToast.style.translate = new Translate(0f, -160f);
+
+            _demoToastSeq = DOTween.Sequence().SetUpdate(true);
+            _demoToastSeq.Append(DOVirtual.Float(-160f, 0f, 0.34f, y =>
+            {
+                if (_demoToast != null && _demoToast.panel != null)
+                    _demoToast.style.translate = new Translate(0f, y);
+            }).SetEase(Ease.OutBack));
+            _demoToastSeq.Join(DOVirtual.Float(0f, 1f, 0.22f, a =>
+            {
+                if (_demoToast != null && _demoToast.panel != null)
+                    _demoToast.style.opacity = a;
+            }));
+            _demoToastSeq.AppendInterval(6.5f);
+            _demoToastSeq.Append(DOVirtual.Float(0f, -160f, 0.28f, y =>
+            {
+                if (_demoToast != null && _demoToast.panel != null)
+                    _demoToast.style.translate = new Translate(0f, y);
+            }).SetEase(Ease.InBack));
+            _demoToastSeq.Join(DOVirtual.Float(1f, 0f, 0.24f, a =>
+            {
+                if (_demoToast != null && _demoToast.panel != null)
+                    _demoToast.style.opacity = a;
+            }));
+            _demoToastSeq.OnComplete(() =>
+            {
+                if (_demoToast != null && _demoToast.panel != null)
+                    _demoToast.style.display = DisplayStyle.None;
+            });
+        }
+
         private void UpdatePlayButtonImmediate(int subStageIndex)
         {
             if (_playButton == null) return;
+
+            bool isComingSoon = onlyStageOnePlayable && (_selectedMainStageIndex > 0 || subStageIndex > 0);
+            if (isComingSoon)
+            {
+                _playButton.AddToClassList("hide");
+                _playButton.SetEnabled(false);
+                _comingSoonBanner?.RemoveFromClassList("hide");
+                return;
+            }
+
+            _comingSoonBanner?.AddToClassList("hide");
+            _playButton.RemoveFromClassList("hide");
+
             bool unlocked = ProgramManager.Instance == null
                 || ProgramManager.Instance.IsSubStageUnlocked(_selectedMainStageIndex, subStageIndex);
-            bool canPlay = unlocked && !_isEnteringStage && !_isTransitioningWorld;
-
-            _playButton.SetEnabled(canPlay);
+            _playButton.SetEnabled(unlocked);
             _playButton.EnableInClassList("play-btn--locked", !unlocked);
         }
 
@@ -519,22 +709,90 @@ namespace MatchDefense.Lobby
             _playButton?.AddToClassList("hide");
 
             yield return FadePanelRoutine(1f, 0f, 0.5f);
-            if (_skipButton != null)
+
+            bool isFirstEverPlay = ProgramManager.Instance != null
+                && mainIndex == 0
+                && subIndex == 0
+                && !ProgramManager.Instance.IsTutorialCompleted("stage_1_intro");
+
+            if (!isFirstEverPlay)
             {
-                _skipButton.SetEnabled(true);
-                _skipButton.pickingMode = PickingMode.Position;
+                if (_skipButton != null)
+                {
+                    _skipButton.SetEnabled(true);
+                    _skipButton.pickingMode = PickingMode.Position;
+                }
+                ShowSkipHint(true);
             }
 
             float waitDuration = subVisual != null ? Mathf.Max(0.2f, subVisual.enterAnimationDuration) : 3.0f;
             yield return new WaitForSecondsRealtime(waitDuration);
 
+            ShowSkipHint(false);
             yield return LoadTargetStageSceneRoutine(subCfg);
         }
 
         private IEnumerator SkipAnimationRoutine(int mainIndex, int subIndex)
         {
+            ShowSkipHint(false);
             SubStageConfig subCfg = ProgramManager.Instance?.GetSubStageConfig(mainIndex, subIndex);
             yield return LoadTargetStageSceneRoutine(subCfg);
+        }
+
+        private void ShowSkipHint(bool visible)
+        {
+            _skipHintPulseTween?.Kill();
+            _skipHintPulseTween = null;
+
+            if (!visible)
+            {
+                if (_skipHintLabel != null && _skipHintLabel.panel != null)
+                    _skipHintLabel.style.display = DisplayStyle.None;
+                return;
+            }
+
+            VisualElement host = _rootElement != null ? (_rootElement.parent ?? _rootElement) : null;
+            if (host == null) return;
+
+            if (_skipHintLabel == null || _skipHintLabel.panel == null)
+            {
+                _skipHintLabel = new Label("") { name = "lobby-skip-hint", pickingMode = PickingMode.Ignore };
+                _skipHintLabel.style.position = Position.Absolute;
+                _skipHintLabel.style.bottom = Length.Percent(6f);
+                _skipHintLabel.style.left = Length.Percent(6f);
+                _skipHintLabel.style.right = Length.Percent(6f);
+                _skipHintLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
+                _skipHintLabel.style.fontSize = 34f;
+                _skipHintLabel.style.color = new Color(1f, 1f, 1f, 1f);
+                _skipHintLabel.style.unityTextOutlineWidth = 0f;
+                _skipHintLabel.style.unityTextOutlineColor = Color.clear;
+                _skipHintLabel.style.textShadow = new StyleTextShadow(new TextShadow
+                {
+                    offset = new Vector2(0f, 3f),
+                    blurRadius = 8f,
+                    color = new Color(0f, 0f, 0f, 0.85f)
+                });
+                Font paperFont = Resources.Load<Font>("Paperlogy/Paperlogy-7Bold");
+                if (paperFont != null) _skipHintLabel.style.unityFont = paperFont;
+                host.Add(_skipHintLabel);
+            }
+
+            string hint = UIManager.Instance != null
+                ? UIManager.Instance.GetText("lobby_tap_skip_anim")
+                : "Tap screen to skip animation";
+            if (string.IsNullOrEmpty(hint) || hint.StartsWith("#"))
+                hint = "Tap screen to skip animation";
+
+            _skipHintLabel.text = hint;
+            _skipHintLabel.style.display = DisplayStyle.Flex;
+            _skipHintLabel.BringToFront();
+            _skipHintLabel.style.opacity = 1f;
+
+            _skipHintPulseTween = DOVirtual.Float(1f, 0.25f, 1.05f, a =>
+            {
+                if (_skipHintLabel != null && _skipHintLabel.panel != null)
+                    _skipHintLabel.style.opacity = a;
+            }).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetUpdate(true);
         }
 
         private IEnumerator LoadTargetStageSceneRoutine(SubStageConfig subCfg)
